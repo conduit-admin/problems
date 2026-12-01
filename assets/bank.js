@@ -468,11 +468,21 @@
     return { row: r, label: l, body: body };
   }
 
-  function chipBtn(text) {
+  /* Число на пилюле меняется с фильтрами, и пилюля не должна от этого
+     менять ширину, а строки — переноситься иначе (владелец, 01.12.2026).
+     Поэтому медальон сразу шириной под самое большое своё число — то,
+     что выходит без фильтров: с фильтрами меньше не бывает. Цифры одной
+     ширины (tabular-nums), так что хватает их числа в «ch». */
+  function fixWidth(node, max, pad) {
+    node.style.minWidth = "calc(" + String(max).length + "ch + " + pad + "px)";
+  }
+
+  function chipBtn(text, max) {
     var b = el("button", "pill pill-sm");
     b.type = "button";
     b.appendChild(el("span", null, text));
     var c = el("span", "pill-count");
+    fixWidth(c, max, 12);
     b.appendChild(c);
     return { b: b, c: c };
   }
@@ -489,7 +499,9 @@
   function multi(host, key, values, name, test) {
     var chips = el("div", "chips flt-chips");
     var items = values.map(function (v) {
-      var x = chipBtn(name(v));
+      var max = 0;
+      TASKS.forEach(function (t) { if (test(t, v)) max++; });
+      var x = chipBtn(name(v), max);
       x.v = v;
       x.b.addEventListener("click", function () { toggleIn(F[key], v); refresh(); });
       chips.appendChild(x.b);
@@ -519,13 +531,13 @@
     var rg = fRow("Откуда");
     var seg = el("div", "chips flt-chips");
     var gBtns = [["", "Все"]].concat(GROUPS).map(function (g) {
-      var x = chipBtn(g[1]);
+      var x = chipBtn(g[1], g[0] ? TASKS.filter(function (t) { return t.g === g[0]; }).length : TASKS.length);
       x.g = g[0];
       x.b.addEventListener("click", function () {
         if (F.g === g[0]) return;
         F.g = g[0];
         F.o = [];
-        buildO();
+        showO();
         refresh();
       });
       seg.appendChild(x.b);
@@ -542,25 +554,41 @@
       });
     });
 
-    /* Олимпиада / этап / сборник — пересобирается при смене группы. */
-    var ro = fRow("");
+    /* Олимпиада / этап / сборник. Пилюли всех трёх групп собраны сразу
+       и лежат стопкой в одной клетке сетки; видна одна, остальные
+       прозрачны, но место держат. Высота строки — по самой высокой
+       группе, и строки ниже не прыгают при смене группы. Пока группа
+       не выбрана — подсказка на том же месте. */
+    var ro = fRow("Олимпиада");
+    var stackO = el("div", "flt-layers");
+    ro.body.appendChild(stackO);
     panel.appendChild(ro.row);
-    var upO = null;
-    function buildO() {
-      ro.body.textContent = "";
-      upO = null;
-      ro.row.hidden = !F.g;
-      if (!F.g) return;
-      var g = GROUPS.filter(function (x) { return x[0] === F.g; })[0];
-      ro.label.textContent = g[2];
-      var opts = optionsO(F.g), names = {};
+    var hint = el("div", "flt-layer flt-none", "сначала выберите, откуда");
+    stackO.appendChild(hint);
+    var layers = GROUPS.map(function (g) {
+      var box = el("div", "flt-layer");
+      stackO.appendChild(box);
+      var opts = optionsO(g[0]), names = {};
       opts.forEach(function (o) { names[o[0]] = o[1]; });
-      upO = multi(ro.body, "o", opts.map(function (o) { return o[0]; }),
+      var up = multi(box, "o", opts.map(function (o) { return o[0]; }),
         function (v) { return names[v]; },
         function (t, v) { return t.o === v; });
+      return { g: g, box: box, up: up };
+    });
+    function showO() {
+      var cur = null;
+      layers.forEach(function (L) {
+        var on = L.g[0] === F.g;
+        L.box.classList.toggle("off", !on);
+        L.box.inert = !on;
+        if (on) cur = L;
+      });
+      hint.classList.toggle("off", !!cur);
+      ro.label.textContent = cur ? cur.g[2] : "Олимпиада";
+      ro.label.classList.toggle("flt-label-off", !cur);
     }
-    buildO();
-    ups.push(function () { if (upO) upO(); });
+    showO();
+    ups.push(function () { layers.forEach(function (L) { if (L.g[0] === F.g) L.up(); }); });
 
     /* Класс. */
     var rk = fRow("Класс");
@@ -614,6 +642,7 @@
     go.type = "button";
     go.appendChild(el("span", null, "Выдать"));
     var goN = el("span", "pill-count");
+    fixWidth(goN, TASKS.length, 14);
     go.appendChild(goN);
     go.addEventListener("click", function () {
       setHash(hashOfF(F));
@@ -623,7 +652,7 @@
     reset.type = "button";
     reset.addEventListener("click", function () {
       F = blankF();
-      buildO();
+      showO();
       refresh();
     });
     act.appendChild(go);
@@ -637,7 +666,7 @@
 
     sec.appendChild(panel);
     main.appendChild(sec);
-    ui.buildO = buildO;
+    ui.showO = showO;
     ui.ups = ups;
   }
 
@@ -685,7 +714,7 @@
     var r = parseHash();
     if (r.view === "list") {
       F = r.f;
-      ui.buildO();
+      ui.showO();
       refresh();
       showList(pick(F), false);
     } else if (r.view === "task") {
@@ -724,38 +753,6 @@
     });
     btn.addEventListener("animationend", function () {
       btn.classList.remove("tap");
-    });
-  });
-
-  /* Логотип — кнопка: нажатие пускает по лемнискате блик — светлый штрих
-     пробегает петли за секунду с замедлением к концу (владелец,
-     01.12.2026). Кривая та же, что в .claude/meta/banki-logo.py:
-     x = 50 + a·cos t / (1 + sin² t), y = 50 + a·sin t·cos t / (1 + sin² t),
-     a = 41; штрих — дуга длиной 0,45 по параметру. При системной
-     настройке «меньше движения» блика нет. */
-  document.querySelectorAll(".petlya-logo").forEach(function (btn) {
-    var glint = btn.querySelector(".logo-glint");
-    if (!glint) return;
-    var A = 41, frame = null;
-    function pt(t) {
-      var s = Math.sin(t), c = Math.cos(t), d = 1 + s * s;
-      return (50 + A * c / d).toFixed(2) + " " + (50 + A * s * c / d).toFixed(2);
-    }
-    function arc(t) {
-      var out = [];
-      for (var i = 0; i <= 16; i++) out.push(pt(t - 0.45 + 0.45 * i / 16));
-      return "M" + out.join(" L");
-    }
-    btn.addEventListener("click", function () {
-      if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      if (frame) cancelAnimationFrame(frame);
-      var t0 = performance.now();
-      function step(now) {
-        var k = Math.min(1, (now - t0) / 1000), e = 1 - Math.pow(1 - k, 3);
-        glint.setAttribute("d", k < 1 ? arc(Math.PI / 2 + 2 * Math.PI * e) : "");
-        frame = k < 1 ? requestAnimationFrame(step) : null;
-      }
-      frame = requestAnimationFrame(step);
     });
   });
 

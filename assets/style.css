@@ -128,7 +128,7 @@ body {
   user-select: none;
 }
 
-.znak-btn, .petlya-logo { cursor: pointer; }
+.znak-btn { cursor: pointer; }
 .logo:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; }
 
 .brand-logo {
@@ -1391,3 +1391,10 @@ a.bz-code:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; 
   font-size: 13px;
   line-height: 1.5;
 }
+/* Строка олимпиад, этапов и сборников — стопка слоёв в одной клетке
+   сетки: виден один, остальные прозрачны, но держат высоту. Так строки
+   ниже не прыгают, когда меняется группа. */
+.flt-layers { display: grid; grid-template-columns: minmax(0, 1fr); }
+.flt-layer { grid-area: 1 / 1; min-width: 0; }
+.flt-layer.off { visibility: hidden; }
+.flt-label-off { color: var(--ink-muted); }
