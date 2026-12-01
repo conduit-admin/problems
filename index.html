@@ -12,23 +12,22 @@
      Карточка — подписи, условие, кнопка «Решение». Что показывать,
      задаёт адрес, см. начало assets/bank.js. Данные — data/banki.json,
      его пишет скрипт выкладки из папок банка в knowledge. -->
-<!-- Логотип «Фасад» (02.11.2026): фронтон с пустым тимпаном, архитрав,
-     четыре колонны, две ступени основания — банк в прямом смысле. Один
-     чёрный цвет, без подложки и без надписи рядом, как у 11-1 и сайта
-     курса. Выбран из четырёх: «Картотека», «Стопка», «Семейство»,
-     «Фасад». Значок вкладки — тот же рисунок, но архитрав и колонны
-     толще: в 16 точках тонкие сливаются. На тёмной вкладке он белеет —
-     чёрный там пропал бы. Иконки для домашнего экрана — рисунок
-     на белом квадрате; маскируемая — мельче, чтобы его не обрезал круг. -->
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png?v=2">
+<!-- Логотип «Петля» (01.12.2026, владелец): знак бесконечности двумя
+     плавными петлями — левая золотая, правая коралловая, в перекрестье
+     вишнёвая точка. Цвета — палитра «Тёплая». Выбран из палитры в чате
+     из шести плавных форм; прежний «Фасад» (чёрный фронтон с колоннами)
+     сменён по просьбе владельца. Значок вкладки — та же петля толще:
+     в 16 точках тонкие линии пропадают. Иконки для домашнего экрана —
+     петля на белом квадрате. -->
+<link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png?v=3">
 <!-- Манифест — для Android, как у 11-1 и сайта курса: без него Chrome
      при «Добавить на главный экран» берёт имя и иконку наугад. -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="assets/fonts/golos-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <!-- KaTeX — формулы условий, та же версия, что на «Лучезарности». -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-<link rel="stylesheet" href="assets/style.css?v=9">
+<link rel="stylesheet" href="assets/style.css?v=10">
 </head>
 <body>
 <div class="wrap">
@@ -38,20 +37,15 @@
          знак — кнопка: нажатие запускает вспышку лучей, страница
          не перезагружается. Рисунки встроены в разметку: приходят вместе
          со страницей и не мигают пустым местом. -->
-    <span class="logo fasad-logo">
-      <!-- Тот же рисунок, что assets/logo.svg. Поле обрезано по самому
-           рисунку (5–95): в квадрате 0–100 он выходил бы мельче знака. -->
-      <svg class="brand-logo fasad" viewBox="5 5 90 90" aria-hidden="true" focusable="false">
-        <path fill="#141118" fill-rule="evenodd" d="M10 34 50 10 90 34Z M27 30.5 73 30.5 50 17Z"/>
-        <g fill="#141118">
-          <rect x="14" y="38" width="72" height="6"/>
-          <rect x="19" y="48" width="8" height="32"/>
-          <rect x="35.7" y="48" width="8" height="32"/>
-          <rect x="56.3" y="48" width="8" height="32"/>
-          <rect x="73" y="48" width="8" height="32"/>
-          <rect x="12" y="83" width="76" height="5"/>
-          <rect x="8" y="90" width="84" height="4.5"/>
+    <span class="logo petlya-logo">
+      <!-- Тот же рисунок, что assets/logo.svg. Поле обрезано по самой
+           петле: она вдвое шире своей высоты. -->
+      <svg class="brand-logo petlya" viewBox="3 26 94 48" aria-hidden="true" focusable="false">
+        <g fill="none" stroke-width="12" stroke-linecap="round">
+          <path d="M50 50C38 30 12 30 12 50S38 70 50 50" stroke="#F2B64A"/>
+          <path d="M50 50C62 30 88 30 88 50S62 70 50 50" stroke="#D85A30"/>
         </g>
+        <circle cx="50" cy="50" r="7" fill="#993556"/>
       </svg>
     </span>
     <h1 class="sr-only">Банки задач — задачи одной темы из многих источников</h1>
