@@ -727,6 +727,38 @@
     });
   });
 
+  /* Логотип — кнопка: нажатие пускает по лемнискате блик — светлый штрих
+     пробегает петли за секунду с замедлением к концу (владелец,
+     01.12.2026). Кривая та же, что в .claude/meta/banki-logo.py:
+     x = 50 + a·cos t / (1 + sin² t), y = 50 + a·sin t·cos t / (1 + sin² t),
+     a = 41; штрих — дуга длиной 0,45 по параметру. При системной
+     настройке «меньше движения» блика нет. */
+  document.querySelectorAll(".petlya-logo").forEach(function (btn) {
+    var glint = btn.querySelector(".logo-glint");
+    if (!glint) return;
+    var A = 41, frame = null;
+    function pt(t) {
+      var s = Math.sin(t), c = Math.cos(t), d = 1 + s * s;
+      return (50 + A * c / d).toFixed(2) + " " + (50 + A * s * c / d).toFixed(2);
+    }
+    function arc(t) {
+      var out = [];
+      for (var i = 0; i <= 16; i++) out.push(pt(t - 0.45 + 0.45 * i / 16));
+      return "M" + out.join(" L");
+    }
+    btn.addEventListener("click", function () {
+      if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (frame) cancelAnimationFrame(frame);
+      var t0 = performance.now();
+      function step(now) {
+        var k = Math.min(1, (now - t0) / 1000), e = 1 - Math.pow(1 - k, 3);
+        glint.setAttribute("d", k < 1 ? arc(Math.PI / 2 + 2 * Math.PI * e) : "");
+        frame = k < 1 ? requestAnimationFrame(step) : null;
+      }
+      frame = requestAnimationFrame(step);
+    });
+  });
+
   fetch("data/banki.json", { cache: "no-cache" })
     .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
     .then(function (d) {

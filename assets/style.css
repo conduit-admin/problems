@@ -128,7 +128,7 @@ body {
   user-select: none;
 }
 
-.znak-btn { cursor: pointer; }
+.znak-btn, .petlya-logo { cursor: pointer; }
 .logo:focus-visible { outline: 2px solid var(--ink); outline-offset: 6px; }
 
 .brand-logo {
