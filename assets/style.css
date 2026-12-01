@@ -948,14 +948,8 @@ a.row.tap, .set-head.tap { animation: tapRow .4s ease-out; }
   transition: background-color .14s ease;
 }
 
-/* Нажатие на условие раскрывает карточку. Отклик под курсором — серой
-   подложкой, как у кнопок; только там, где курсор есть: на телефоне
-   подсветка залипла бы после касания. */
-.bz-cond { cursor: pointer; border-radius: 6px; }
-.bz-cond:focus-visible { outline: 2px solid var(--black); outline-offset: 4px; }
-@media (hover: hover) {
-  .bz:not(.open):hover { background: var(--soft); }
-}
+/* С 01.12.2026 карточку раскрывает кнопка «Решение» внизу, а не нажатие
+   на условие: условие — просто текст, его удобно выделять. */
 
 /* Раскрытая часть — под чертой: код со ссылкой и источник, ответ,
    свёрнутые пара и решение, справка. */
@@ -1288,3 +1282,96 @@ a.bz-code:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; 
   .trail-switch::-webkit-scrollbar { display: none; }
   .trail-switch .pill { flex: none; }
 }
+
+/* ── подборка: фильтры ──────────────────────────────────────
+   С 01.12.2026 сайт — одна страница: лист фильтров и под ним выданные
+   задачи. Лист — тот же белый в чёрной обводке. Строка фильтра — подпись
+   слева колонкой одной ширины, пилюли справа; строки разделены тонкой
+   чертой. На телефоне подпись встаёт над пилюлями: колонка подписи
+   съела бы треть ширины. */
+.flt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 4px 16px 16px;
+  background: var(--surface);
+  border: var(--frame);
+  border-radius: var(--radius);
+}
+
+.flt-row {
+  display: grid;
+  grid-template-columns: 7.5em minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding: 12px 0;
+  border-bottom: 1.5px solid var(--line);
+}
+.flt-row[hidden] { display: none; }
+
+.flt-label {
+  padding-top: 9px;
+  color: var(--black);
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.flt-chips { gap: 6px; }
+.flt-chips .pill:disabled { opacity: .35; cursor: default; background: var(--surface); }
+.flt-none { display: inline-block; padding-top: 9px; color: var(--ink-muted); font-size: 15.5px; }
+
+/* Годы — два обычных выпадающих списка: родной select на телефоне
+   открывает системное колесо, удобнее любых своих пилюль на 17 лет. */
+.flt-years { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.flt-year { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-muted); font-size: 15.5px; }
+.flt-year select {
+  min-height: 40px;
+  padding: 0 10px;
+  border: var(--frame-sm);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--black);
+  font: inherit;
+  font-size: 15.5px;
+  font-variant-numeric: tabular-nums;
+}
+.flt-year select:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; }
+
+/* «Выдать» — единственная залитая чёрным кнопка страницы: главное
+   действие видно сразу. Число — сколько задач выйдет. */
+.flt-act { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 16px; }
+.pill.flt-go { min-height: 48px; padding: 0 20px 0 24px; background: var(--black); color: #FFFFFF; font-size: 17px; font-weight: 600; }
+.pill.flt-go:hover { background: #2B2731; }
+.pill.flt-go .pill-count { background: #FFFFFF; color: var(--black); }
+.pill.flt-go:disabled { opacity: .4; cursor: default; }
+
+.flt-res { scroll-margin-top: 12px; }
+.flt-res[hidden] { display: none; }
+.pill.flt-more { justify-self: center; }
+
+@media (max-width: 560px) {
+  .flt { padding: 2px 12px 14px; }
+  .flt-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .flt-label { padding-top: 0; }
+  .flt-none { padding-top: 0; }
+}
+
+/* ── карточка задачи: подписи и низ ─────────────────────────
+   Подписи над условием — то же, по чему фильтруют: источник, год, класс,
+   тема, сложность. Тихие, мелкие, в тонкой рамке: условие главнее.
+   Внизу кнопка «Решение» и код — ссылка на задачу. */
+.bz-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.bz-tag {
+  padding: 2px 9px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink-muted);
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+.bz-tag-src { color: var(--black); font-weight: 600; border-color: var(--black); }
+
+.bz-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.bz-open { gap: 9px; }
+.bz-open .chev { margin: 0 1px 4px 0; border-color: currentColor; }
+.bz-open[aria-expanded="true"] .chev { transform: translateY(3px) rotate(225deg); }
+.bz-foot .bz-code { color: var(--ink-muted); font-size: 14.5px; font-weight: 600; }

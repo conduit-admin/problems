@@ -7,14 +7,11 @@
 <meta name="color-scheme" content="only light">
 <meta name="theme-color" content="#FFFFFF">
 <title>Банки задач</title>
-<!-- Банки задач: задачи и учебники по темам. Главная — раздел на тему
-     («Параметры») со строками вкладок. Вкладки темы: «Задачи» —
-     олимпиады с фильтром по источнику и по меткам, «Метки» — реестр
-     меток, «Другие источники» — не олимпиады, «Учебники» — конспекты
-     и задачи книг. Карточка в покое — одно условие, остальное
-     по нажатию. Что показывать, задаёт адрес, см. начало
-     assets/bank.js. Данные — data/banki.json и data/uchebniki/, их пишет
-     скрипт выкладки из папок банка в knowledge. -->
+<!-- Банки задач: одна страница — фильтры (откуда, олимпиада или этап,
+     класс, годы, тема, сложность), кнопка «Выдать» и под ней задачи.
+     Карточка — подписи, условие, кнопка «Решение». Что показывать,
+     задаёт адрес, см. начало assets/bank.js. Данные — data/banki.json,
+     его пишет скрипт выкладки из папок банка в knowledge. -->
 <!-- Логотип «Фасад» (02.11.2026): фронтон с пустым тимпаном, архитрав,
      четыре колонны, две ступени основания — банк в прямом смысле. Один
      чёрный цвет, без подложки и без надписи рядом, как у 11-1 и сайта
@@ -31,7 +28,7 @@
 <link rel="preload" href="assets/fonts/golos-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <!-- KaTeX — формулы условий, та же версия, что на «Лучезарности». -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-<link rel="stylesheet" href="assets/style.css?v=8">
+<link rel="stylesheet" href="assets/style.css?v=9">
 </head>
 <body>
 <div class="wrap">
@@ -92,6 +89,6 @@
      условия покажутся простым текстом с формулами в исходном виде. -->
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
-<script defer src="assets/bank.js?v=7"></script>
+<script defer src="assets/bank.js?v=8"></script>
 </body>
 </html>
