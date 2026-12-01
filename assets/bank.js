@@ -120,14 +120,34 @@
     return parts.join("");
   }
 
+  /* Рисунок, который ещё не перенесён в банк картинкой, стоит в тексте
+     пометкой «[рисунок: файл.pdf, с. 2 — что на нём]». Имя файла
+     и страница читателю сайта ни к чему: остаётся плашка «Рисунок»
+     и описание, если оно есть. */
+  function figMarks(src) {
+    return src.replace(/\[рисун[а-я]*:\s*([^\]]*)\]/g, function (_, inner) {
+      var i = inner.indexOf(" — ");
+      var what = i >= 0 ? inner.slice(i + 3).replace(/\s+/g, " ").trim() : "";
+      return '<span class="fig-miss"><span class="fig-miss-tag">рисунок</span>' +
+        (what ? " " + what : "") + "</span>";
+    });
+  }
+
   function md(src, cls) {
     var host = el("div", cls || "md");
     if (!window.marked) {
       host.appendChild(el("pre", "md-raw", src));
       return host;
     }
-    host.innerHTML = window.marked.parse(prepare(src), { gfm: true, breaks: false });
+    host.innerHTML = window.marked.parse(prepare(figMarks(src)), { gfm: true, breaks: false });
     rawMath(host);
+    /* Рисунки задач — файлы data/img/<тема>/, грузятся, когда карточка
+       подъезжает к экрану. */
+    host.querySelectorAll("img").forEach(function (im) {
+      im.loading = "lazy";
+      im.decoding = "async";
+      if (!im.alt) im.alt = "Рисунок к задаче";
+    });
     host.querySelectorAll("table").forEach(function (t) {
       var wrap = el("div", "tbl");
       t.parentNode.insertBefore(wrap, t);
@@ -143,7 +163,7 @@
   /* Одна строка без абзаца вокруг — для справки внизу карточки. */
   function mdLine(src, host) {
     if (!window.marked) { host.textContent = src; return; }
-    host.innerHTML = window.marked.parseInline(prepare(src.replace(/\n/g, " ")), { gfm: true });
+    host.innerHTML = window.marked.parseInline(prepare(figMarks(src.replace(/\n/g, " "))), { gfm: true });
     rawMath(host);
   }
 
