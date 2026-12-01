@@ -786,7 +786,7 @@
       var t0 = performance.now();
       function step(now) {
         var k = Math.min(1, (now - t0) / 1000), e = 1 - Math.pow(1 - k, 3);
-        glint.setAttribute("d", arc(T0 + 2 * Math.PI * e));
+        glint.setAttribute("d", arc(k < 1 ? T0 + 2 * Math.PI * e : T0));
         frame = k < 1 ? requestAnimationFrame(step) : null;
       }
       frame = requestAnimationFrame(step);
