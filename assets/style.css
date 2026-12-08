@@ -1,12 +1,15 @@
 /* Банки задач — оформление «Бумага», как у «Лучезарности», 11-1 и сайта
    курса (web/styles/bumaga.md в knowledge). Основа — стили сайта курса
    «ВсОШ по ИИ» целиком; своё — в конце файла: название в шапке, плашки
-   источников и карточки задач. Тема одна, светлая. */
+   источников и карточки задач. Фон — лучи из знака, плашки разделов
+   бруском; темы две, ночная — зеркало дневной. Всё это — как на
+   «Лучезарности» с 07.12. */
 
 :root {
-  color-scheme: only light;
+  color-scheme: light;
 
   --plane: #FFFFFF;
+  --paper: #FFFFFF;
   --surface: #FFFFFF;
   --ink: #16131C;
   --ink-muted: #756E80;
@@ -19,6 +22,26 @@
   /* Платина — плашки разделов и линии муара. */
   --plat: #D5D8DE;
   --plat-plate: #C3C8D1;
+  /* Объём плашки — брусок, как на «Лучезарности»: лицо светлее сверху
+     и темнее книзу, по верхней грани тонкий свет, по нижней — тень,
+     под лицом твёрдый торец в три пункта. Размытого ничего: на плоской
+     странице в чёткой рамке мягкая тень читалась грязью. */
+  --plate-sheen: linear-gradient(142deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0) 46%);
+  --plat-face: linear-gradient(180deg, #D6DAE1, #B3B9C4);
+  --plat-glow: rgba(255, 255, 255, 0.95);
+  --plat-light: rgba(255, 255, 255, 0.9);
+  --plat-shade: rgba(40, 46, 60, 0.28);
+  --plat-side: #8B92A0;
+  --plate-count: rgba(20, 17, 24, 0.62);
+  /* То, что ночью меняется: подложка под текстом на фоне, медальон числа
+     и выбранная пилюля. */
+  --veil: rgba(255, 255, 255, 0.92);
+  --coal: var(--black);
+  --on-black: #FFFFFF;
+  --on-black-muted: rgba(255, 255, 255, 0.72);
+  --black-hover: #2B2731;
+  --ink-2: #3E3848;
+  --page-rays: url("luchi.svg?v=dac848dc");
 
   --black: #141118;
   --frame: 2.5px solid var(--black);
@@ -65,16 +88,45 @@
 
 html, body { margin: 0; padding: 0; }
 
-/* Фон — муар орденской ленты платиновыми линиями, плитка 480 на 360
-   из репозитория «Лучезарности» (tools/muar.py там). По середине окна,
-   чтобы поля слева и справа были одинаковыми. */
+/* Фон — лучи из знака «Лучезарности», как на ней самой: тонкие серые
+   линии расходятся из центра знака в шапке. Рисунок привязан к знаку,
+   а не к окну, и едет вместе со страницей. Рисунки — из репозитория
+   «Лучезарности» (tools/luchi.py там). До них фоном был муар —
+   muar.svg лежит рядом.
+
+   Рисунок огромный, 4400 пунктов, и торчал бы за край страницы. Обрезает
+   его тело страницы: overflow: clip, в отличие от hidden, не делает
+   из блока прокручиваемую область. У html overflow задан явно: пока он
+   visible, браузер переносит overflow тела на окно, и обрезка
+   превращается в прокрутку вбок. Где clip не поддержан, лучей нет. */
 html {
   scrollbar-gutter: stable;
   background-color: var(--plane);
-  background-image: url("muar.svg");
-  background-size: 480px 360px;
-  background-position: 50% 0;
 }
+
+.page-rays { display: none; }
+
+@supports (overflow: clip) {
+  html { overflow: auto; }
+  body { overflow: clip; }
+
+  .page-rays {
+    display: block;
+    position: absolute;
+    z-index: -1;
+    left: 50%;
+    top: 50%;
+    width: 4400px;
+    height: 4400px;
+    margin: -2200px 0 0 -2200px;
+    background: var(--page-rays) center / 100% 100% no-repeat;
+    pointer-events: none;
+  }
+}
+
+/* Обёртка знака держит под ним лучи. Своего слоя у неё нет нарочно:
+   лучи с z-index: -1 должны уйти под всю страницу, а не под обёртку. */
+.brand-wrap { position: relative; flex: none; line-height: 0; }
 
 body {
   color: var(--ink);
@@ -161,9 +213,18 @@ body {
    вытягиваются от центра, толще и светлее, кольцо на миг толще,
    за 0,7 секунды всё возвращается. Поворота нет: он загнал бы луч
    на ноги «Л». */
-.znak-rays { transform-origin: 50px 50px; }
+.znak-rays, .znak-legs { transform-origin: 50px 50px; }
 .znak-btn.tap .znak-rays { animation: rays-flash .7s cubic-bezier(.2, .8, .3, 1); }
+/* Белые ноги «Л» вытягиваются вместе с лучами, но слабее: они и так
+   доходят почти до края круга. */
+.znak-btn.tap .znak-legs { animation: legs-flash .7s cubic-bezier(.2, .8, .3, 1); }
 .znak-btn.tap .znak { animation: ring-flash .7s cubic-bezier(.2, .8, .3, 1); }
+
+@keyframes legs-flash {
+  0%   { transform: scale(1); }
+  30%  { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
 
 @keyframes rays-flash {
   0%   { transform: scale(1);   stroke: #FDD17A; stroke-width: 2.6; }
@@ -185,8 +246,11 @@ body {
 
 .block { margin-bottom: 26px; }
 
-/* Заголовок раздела — платиновая плашка: заливка, косой блик, светлое
-   пятно в правом углу, серая тень. Металл не обводится. */
+/* Заголовок раздела — платиновая плашка бруском, как на «Лучезарности»:
+   заливка, косой блик, светлое пятно в правом углу, твёрдый торец снизу.
+   Радиус как у листов под ней, без светлой кромки и размытой тени.
+   Металл не обводится. Торец — тень без размытия, поэтому отступ под
+   плашкой на его три пункта больше. */
 .block-head {
   position: relative;
   overflow: hidden;
@@ -194,14 +258,14 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 0 0 12px;
-  padding: 11px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  border-radius: var(--radius-sm);
+  margin: 0 0 15px;
+  padding: 12px 17px;
+  border: 0;
+  border-radius: var(--radius);
   background-color: var(--plat-plate);
-  background-image: linear-gradient(142deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0) 46%);
-  box-shadow: 0 2px 6px rgba(40, 46, 60, 0.12), 0 22px 44px -26px rgba(40, 46, 60, 0.5),
-              inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  background-image: var(--plate-sheen), var(--plat-face);
+  box-shadow: inset 0 1px 0 var(--plat-light), inset 0 -1px 0 var(--plat-shade),
+              0 3px 0 var(--plat-side);
   color: var(--black);
 }
 
@@ -214,7 +278,7 @@ body {
   width: 62%;
   padding-bottom: 62%;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.95), transparent 68%);
+  background: radial-gradient(circle, var(--plat-glow), transparent 68%);
   pointer-events: none;
 }
 
@@ -228,7 +292,7 @@ body {
 
 .block-count {
   margin-left: auto;
-  color: rgba(20, 17, 24, 0.62);
+  color: var(--plate-count);
   font-size: 15px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -433,7 +497,7 @@ body {
   padding: 3px;
   border: var(--frame-sm);
   border-radius: 9px;
-  background: var(--surface);
+  background: var(--paper);
   object-fit: contain;
 }
 
@@ -518,19 +582,20 @@ body {
 
 /* ── страница задачников ──────────────────────────────────── */
 
-/* Дорога на главную — пилюля под шапкой, логотипы ведь не ссылки:
-   шеврон влево и «Все материалы». Размер — как у «Назад» на
-   «Лучезарности»: ниже пилюль задачников, 36. */
-.pill.back { min-height: 36px; margin: -6px 0 14px; gap: 9px; padding: 0 14px 0 15px; font-size: 16px; }
-
-.back-chev {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-left: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: translateX(1px) rotate(45deg);
+/* Дорога на главную — просто стрелка под шапкой, логотипы ведь
+   не ссылки. Как «Назад» на «Лучезарности»: без пилюли, слова,
+   отклика и движения. Стрелка — картинкой: днём чёрная, ночью
+   молочная. */
+.back {
+  display: block;
+  width: 44px;
+  height: 40px;
+  margin: -6px 0 10px -8px;
+  border-radius: var(--radius-sm);
+  background: center / 28px 28px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 12H4M11 5l-7 7 7 7' fill='none' stroke='%23141118' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
+
+.back:focus-visible { outline: 2px solid var(--black); outline-offset: -2px; }
 
 /* Пилюли — переключатель задачников и метки, как пилюли оглавления
    на «Лучезарности»: белые в чёрной обводке 2, выбранная — чёрная
@@ -567,7 +632,7 @@ body {
 .pill:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; }
 
 .pill[aria-current="page"],
-.pill[aria-pressed="true"] { background: var(--black); color: #FFFFFF; }
+.pill[aria-pressed="true"] { background: var(--black); color: var(--on-black); }
 
 /* Число — чёрный медальон с золотой цифрой, как на «Лучезарности»: круг
    на одну цифру, пилюля на две. Золото знака — только на чёрном, это
@@ -580,7 +645,7 @@ body {
   height: 25px;
   padding: 0 7px;
   border-radius: 999px;
-  background: var(--black);
+  background: var(--coal);
   color: var(--gold-logo);
   font-size: 13.5px;
   font-weight: 600;
@@ -589,7 +654,7 @@ body {
 }
 
 .pill[aria-current="page"] .pill-count,
-.pill[aria-pressed="true"] .pill-count { background: #FFFFFF; color: var(--black); }
+.pill[aria-pressed="true"] .pill-count { background: var(--on-black); color: var(--black); }
 
 /* Метки мельче задачников, но цель касания та же — 40. */
 .pill-sm { min-height: 40px; padding: 0 12px 0 14px; font-size: 15px; }
@@ -627,7 +692,7 @@ body {
   margin: 0;
   padding: 9px 14px;
   border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--veil);
   color: var(--ink-muted);
   font-size: 15.5px;
 }
@@ -768,7 +833,7 @@ body {
   overflow-wrap: anywhere;
 }
 
-.file-pill:hover { background: #F1F0F2; }
+.file-pill:hover { background: var(--soft); }
 .file-pill:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; }
 .file-size { color: var(--ink-muted); font-size: 13.5px; font-weight: 400; white-space: nowrap; }
 
@@ -798,73 +863,42 @@ body {
   color: var(--ink-muted);
 }
 
-/* Каркас, пока едут данные, — как на «Лучезарности»: по нему слева
-   направо бежит светлая полоса. Пустая страница за то же время читается
-   как зависание, а бегущий каркас — как работа. */
+/* Каркас, пока едут данные, — как на «Лучезарности»: стоит неподвижно,
+   бегущей полосы по нему больше нет. Пустая страница за то же время
+   читалась бы как зависание. */
 .skeleton { display: grid; gap: 8px; }
 
 .skel-head, .skel-row {
   display: block;
   border-radius: var(--radius-sm);
   background: var(--quiet);
-  background-image: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.7) 50%, transparent 80%);
-  background-size: 220% 100%;
-  animation: sweep 1.25s linear infinite;
 }
 
 .skel-head { height: 44px; }
 .skel-row { height: 62px; border-radius: var(--radius); }
 
-@keyframes sweep {
-  from { background-position: 120% 0; }
-  to { background-position: -120% 0; }
-}
-
 /* ── движение ──────────────────────────────────────────── */
 
-/* То же, что на «Лучезарности». Смена экрана — содержимое уходит и
-   приходит целиком, одним слоем: прозрачность и маленький сдвиг на всём
-   #main. Уход короткий и с разгоном, приход длиннее и с торможением —
-   читается как одно движение вперёд. Направление сдвига задаёт скрипт:
-   к задачнику — снизу, будто шагнули вглубь; обратно на главную —
-   сверху; соседний задачник — нейтрально. Шапка не движется. */
-#main.leaving {
-  opacity: 0;
-  transform: translateY(var(--out-dy, 0));
-  transition: opacity .08s ease-in, transform .08s ease-in;
+/* Как на «Лучезарности» с 07.12: экран меняется сразу, без ухода
+   и прихода; сжатия пилюль и подсветки строк при нажатии нет. Нажатие
+   отмечает золотой контур по форме кнопки — только у маленьких кнопок:
+   пилюль задачников и меток, «Раскрыть все», пилюль файлов. Контур —
+   отдельный слой поверх страницы, его ставит assets/site.js; на
+   полпикселя шире кнопки и толще её обводки — иначе из-под золота видна
+   чёрная кромка. */
+.stroke-fx {
+  position: absolute;
+  z-index: 10;
+  box-sizing: border-box;
+  border: 3px solid var(--gold-logo);
+  pointer-events: none;
+  animation: stroke-fade .7s ease-in-out both;
 }
 
-@keyframes screenIn {
-  from { opacity: 0; transform: translateY(var(--in-dy, 8px)); }
-  to { opacity: 1; transform: none; }
-}
-
-#main.entering { animation: screenIn .26s cubic-bezier(.22, .8, .24, 1) both; }
-
-/* Отклик на касание. Класс ставит скрипт на pointerdown — через :active
-   на телефоне не выходит: браузер придерживает состояние, пока не
-   убедится, что палец не поехал прокручивать. Пилюли сжимаются;
-   строки и шапки групп — во всю ширину, им сжатие было бы рывком,
-   они отзываются подсветкой. */
-@keyframes tap {
-  0% { transform: scale(.92); }
-  100% { transform: scale(1); }
-}
-
-@keyframes tapRow {
-  0% { background-color: var(--quiet-on); }
-  100% { background-color: transparent; }
-}
-
-.pill.tap, .file-pill.tap { animation: tap .19s cubic-bezier(.2, .8, .3, 1); }
-a.row.tap, .set-head.tap { animation: tapRow .4s ease-out; }
-
-/* Движение выключается системной настройкой — она не про красоту. */
-@media (prefers-reduced-motion: reduce) {
-  #main.leaving { transition: none; }
-  #main.entering { animation: none; }
-  .pill.tap, .file-pill.tap, a.row.tap, .set-head.tap { animation: none; }
-  .skel-head, .skel-row { animation: none; background-image: none; }
+@keyframes stroke-fade {
+  0%   { opacity: 1; }
+  30%  { opacity: 1; }
+  100% { opacity: 0; }
 }
 
 @media (max-width: 420px) {
@@ -898,7 +932,7 @@ a.row.tap, .set-head.tap { animation: tapRow .4s ease-out; }
   border: var(--frame);
   border-radius: var(--radius);
   background-color: var(--plat-plate);
-  background-image: linear-gradient(142deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0) 46%);
+  background-image: var(--plate-sheen), var(--plat-face);
 }
 
 .src-head::after {
@@ -910,14 +944,14 @@ a.row.tap, .set-head.tap { animation: tapRow .4s ease-out; }
   width: 62%;
   padding-bottom: 62%;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.95), transparent 68%);
+  background: radial-gradient(circle, var(--plat-glow), transparent 68%);
   pointer-events: none;
 }
 
 .src-head h3 { margin: 0; color: var(--black); font-size: 21px; font-weight: 700; line-height: 1.25; }
 .src-meta {
   margin-left: auto;
-  color: rgba(20, 17, 24, 0.66);
+  color: var(--plate-count);
   font-size: 15px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -994,7 +1028,7 @@ a.bz-code:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; 
   margin: 0;
   padding-top: 10px;
   border-top: 1.5px solid var(--line);
-  color: #3E3848;
+  color: var(--ink-2);
   font-size: 14.5px;
 }
 .bz-meta > div { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 12px; }
@@ -1082,8 +1116,8 @@ a.bz-code:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; 
   border-bottom: var(--frame-sm);
   border-radius: calc(var(--radius) - 2.5px) calc(var(--radius) - 2.5px) 0 0;
   background-color: var(--plat-plate);
-  background-image: linear-gradient(142deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0) 46%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  background-image: var(--plate-sheen), var(--plat-face);
+  box-shadow: inset 0 1px 0 var(--plat-light);
   color: var(--black);
   font-size: 27px;
   font-weight: 700;
@@ -1100,7 +1134,7 @@ a.bz-code:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; 
   width: 55%;
   padding-bottom: 55%;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.95), transparent 68%);
+  background: radial-gradient(circle, var(--plat-glow), transparent 68%);
   pointer-events: none;
 }
 
@@ -1206,7 +1240,7 @@ a.bz-code:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; 
   transition: background-color .14s ease, color .14s ease;
 }
 .seg-btn:hover { background: var(--soft); }
-.seg-btn[aria-pressed="true"] { background: var(--black); color: #FFFFFF; }
+.seg-btn[aria-pressed="true"] { background: var(--black); color: var(--on-black); }
 .seg-btn:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; }
 
 /* Лист выбора — белый, в обводке, как группы; тип — жирной строкой,
@@ -1235,7 +1269,7 @@ a.bz-code:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; 
 }
 .pill.mk-on { padding-right: 12px; gap: 6px; }
 .mk-ref { margin-left: 6px; color: var(--ink-muted); font-size: 13px; font-weight: 400; white-space: nowrap; }
-.pill[aria-pressed="true"] .mk-ref { color: rgba(255, 255, 255, 0.72); }
+.pill[aria-pressed="true"] .mk-ref { color: var(--on-black-muted); }
 .pill.mk-pill:disabled { opacity: .35; cursor: default; background: var(--surface); }
 .mk-x { font-size: 19px; line-height: 1; }
 .mk-reset { min-height: 36px; }
@@ -1339,9 +1373,9 @@ a.bz-code:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; 
 /* «Выдать» — единственная залитая чёрным кнопка страницы: главное
    действие видно сразу. Число — сколько задач выйдет. */
 .flt-act { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 16px; }
-.pill.flt-go { min-height: 48px; padding: 0 20px 0 24px; background: var(--black); color: #FFFFFF; font-size: 17px; font-weight: 600; }
-.pill.flt-go:hover { background: #2B2731; }
-.pill.flt-go .pill-count { background: #FFFFFF; color: var(--black); }
+.pill.flt-go { min-height: 48px; padding: 0 20px 0 24px; background: var(--black); color: var(--on-black); font-size: 17px; font-weight: 600; }
+.pill.flt-go:hover { background: var(--black-hover); }
+.pill.flt-go .pill-count { background: var(--on-black); color: var(--black); }
 .pill.flt-go:disabled { opacity: .4; cursor: default; }
 
 .flt-res { scroll-margin-top: 12px; }
@@ -1396,3 +1430,69 @@ a.bz-code:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; 
 .flt-layer { grid-area: 1 / 1; min-width: 0; }
 .flt-layer.off { visibility: hidden; }
 .flt-label-off { color: var(--ink-muted); }
+/* ── ночная тема ───────────────────────────────────────────
+
+   Зеркало дневной, как на «Лучезарности»: страница и лист — чистый
+   чёрный, лист виден только обводкой, как днём белый на белом. Текст
+   молочный, обводка на тон тише — в полную силу она спорила бы
+   с текстом. Тему ставит метка data-theme на <html>: скрипт в <head>
+   до отрисовки, нажатие на знак — потом (assets/site.js). */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --plane: #000000;
+  --surface: #000000;
+  --ink: #EBE7F0;
+  --ink-muted: #9A95A3;
+  --quiet: rgba(255, 255, 255, 0.07);
+  --quiet-on: rgba(255, 255, 255, 0.12);
+  --soft: #1C1B20;
+  --line: #4A4752;
+
+  --black: #EBE7F0;
+  --frame: 2.5px solid #C9C4D1;
+  --frame-sm: 2px solid #C9C4D1;
+
+  /* ночной брусок — графит: свет только по верхней грани и слабый,
+     торец темнее лица, но не чёрный, иначе на чёрной странице его нет */
+  --plat-plate: #2A2E35;
+  --plate-sheen: linear-gradient(142deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0) 46%);
+  --plat-face: linear-gradient(180deg, #3D424C, #24272D);
+  --plat-glow: rgba(255, 255, 255, 0.22);
+  --plat-light: rgba(255, 255, 255, 0.28);
+  --plat-shade: rgba(0, 0, 0, 0.55);
+  --plat-side: #1D2025;
+  --plate-count: #A9A6AF;
+
+  --veil: rgba(0, 0, 0, 0.92);
+  /* Медальон числа ночью графитовый, как на «Лучезарности»: чёрный
+     на чёрной пилюле пропадал бы. Выбранная пилюля — зеркало дневной:
+     молочная с чёрной надписью, медальон в ней чёрный, золото на чёрном
+     остаётся. */
+  --coal: #2A2E35;
+  --on-black: #000000;
+  --on-black-muted: rgba(0, 0, 0, 0.6);
+  --black-hover: #CDC8D6;
+  --ink-2: #CDC8D6;
+  --page-rays: url("luchi-dark.svg?v=1d0338bc");
+}
+
+[data-theme="dark"] .pill[aria-current="page"] .pill-count,
+[data-theme="dark"] .pill[aria-pressed="true"] .pill-count,
+[data-theme="dark"] .pill.flt-go .pill-count { background: #000000; color: var(--gold-logo); }
+
+/* Рисунки к условиям — чёрные линии на прозрачном: ночью под ними белая
+   бумага, как под миниатюрами, иначе линии пропадают на чёрном. */
+[data-theme="dark"] .md img { padding: 8px; border-radius: var(--radius-sm); background: var(--paper); }
+
+/* Бумага под миниатюрами белая и ночью — рисунки чёрным по белому;
+   рамка не нужна, белая бумага сама себе край. */
+[data-theme="dark"] .thumb { border-color: var(--paper); }
+
+[data-theme="dark"] .back { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 12H4M11 5l-7 7 7 7' fill='none' stroke='%23EBE7F0' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+
+/* Смена темы кругом из знака: кадры «до» и «после» лежат друг на друге
+   без собственного растворения, круг вырезает скрипт. Слой знака
+   (theme-origin) трогать нельзя: по нему скрипт находит центр круга,
+   а спрячешь его кадры — знак на полсекунды исчезнет. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }

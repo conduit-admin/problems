@@ -4,8 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="color-scheme" content="only light">
+<!-- Темы две, дневная и ночная, как у «Лучезарности». Тему ставит скрипт
+     ниже, до отрисовки, иначе ночью страница мигнула бы белым: выбор,
+     сохранённый нажатием на знак, а без него настройка системы. Ключ общий
+     для сайтов владельца: они живут на одном адресе conduit-admin.github.io,
+     и ночь, включённая на одном, включена на всех. Тот же ключ — в site.js. -->
+<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#FFFFFF">
+<script>
+(function () {
+  var t = null;
+  try { t = localStorage.getItem("conduit-admin:theme"); } catch (e) {}
+  if (t !== "light" && t !== "dark") {
+    t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  document.documentElement.setAttribute("data-theme", t);
+  if (t === "dark") document.querySelector('meta[name="theme-color"]').content = "#000000";
+})();
+</script>
 <title>Банки задач</title>
 <!-- Банки задач: одна страница — фильтры (откуда, олимпиада или этап,
      класс, годы, тема, сложность), кнопка «Выдать» и под ней задачи.
@@ -26,15 +42,16 @@
 <link rel="preload" href="assets/fonts/golos-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <!-- KaTeX — формулы условий, та же версия, что на «Лучезарности». -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-<link rel="stylesheet" href="assets/style.css?v=17">
+<link rel="stylesheet" href="assets/style.css?v=18">
 </head>
 <body>
 <div class="wrap">
   <header class="topbar">
     <!-- Слева логотип сайта, справа знак «Лучезарности», ни слова рядом —
          как на 11-1 и сайте курса. Логотип неподвижен и потому не кнопка;
-         знак — кнопка: нажатие запускает вспышку лучей, страница
-         не перезагружается. Рисунки встроены в разметку: приходят вместе
+         знак — кнопка: нажатие запускает вспышку лучей и меняет тему,
+         страница не перезагружается. Обёртка знака держит под ним фон
+         страницы — лучи из его центра. Рисунки встроены в разметку: приходят вместе
          со страницей и не мигают пустым местом. -->
     <span class="logo mozaika-logo" role="img" aria-label="Банки задач">
       <!-- Тот же рисунок, что assets/logo.svg; поле — по самим фигурам. -->
@@ -43,7 +60,9 @@
       <!-- logo:end -->
     </span>
     <h1 class="sr-only">Банки задач — задачи одной темы из многих источников</h1>
-    <button class="logo znak-btn" type="button" aria-label="Лучезарность">
+    <span class="brand-wrap">
+    <span class="page-rays" aria-hidden="true"></span>
+    <button class="logo znak-btn" type="button" aria-label="Лучезарность: тёмная тема" aria-pressed="false">
       <svg class="brand-logo znak" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
         <circle cx="50" cy="50" r="50" fill="#000"/>
         <g class="znak-rays" stroke="#FDD17A" stroke-width="2.6">
@@ -58,11 +77,14 @@
           <line x1="43.0" y1="50.0" x2="20.0" y2="50.0"/>
           <line x1="43.9" y1="53.5" x2="15.4" y2="70.0"/>
         </g>
-        <polygon points="50.0,50.0 61.5,76.3 73.0,89.8 67.0,73.1" fill="#fff"/>
-        <polygon points="50.0,50.0 33.0,73.1 27.0,89.8 38.5,76.3" fill="#fff"/>
+        <g class="znak-legs">
+          <polygon points="50.0,50.0 61.5,76.3 73.0,89.8 67.0,73.1" fill="#fff"/>
+          <polygon points="50.0,50.0 33.0,73.1 27.0,89.8 38.5,76.3" fill="#fff"/>
+        </g>
         <circle cx="50" cy="50" r="4.5" fill="#fff"/>
       </svg>
     </button>
+    </span>
   </header>
 
   <main id="main">
@@ -77,6 +99,7 @@
      условия покажутся простым текстом с формулами в исходном виде. -->
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
-<script defer src="assets/bank.js?v=15"></script>
+<script defer src="assets/site.js?v=1"></script>
+<script defer src="assets/bank.js?v=16"></script>
 </body>
 </html>
