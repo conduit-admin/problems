@@ -42,23 +42,23 @@
 <link rel="preload" href="assets/fonts/golos-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <!-- KaTeX — формулы условий, та же версия, что на «Лучезарности». -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-<link rel="stylesheet" href="assets/style.css?v=19">
+<link rel="stylesheet" href="assets/style.css?v=20">
 </head>
 <body>
 <div class="wrap">
   <header class="topbar">
     <!-- Слева логотип сайта, справа знак «Лучезарности», ни слова рядом —
-         как на 11-1 и сайте курса. Логотип неподвижен и потому не кнопка;
-         знак — кнопка: нажатие запускает вспышку лучей и меняет тему,
-         страница не перезагружается. Обёртка знака держит под ним фон
-         страницы — лучи из его центра. Рисунки встроены в разметку: приходят вместе
-         со страницей и не мигают пустым местом. -->
-    <span class="logo oktaedr-logo" role="img" aria-label="Банки задач">
+         как на 11-1 и сайте курса. Оба — кнопки: нажатие на логотип
+         поворачивает кристалл к свету, на знак — запускает вспышку лучей
+         и меняет тему; страница не перезагружается. Обёртка знака держит
+         под ним фон страницы — лучи из его центра. Рисунки встроены
+         в разметку: приходят вместе со страницей и не мигают пустым местом. -->
+    <button class="logo oktaedr-btn" type="button" aria-label="Банки задач">
       <!-- Тот же рисунок, что assets/oktaedr.svg. -->
       <!-- logo:start -->
-      <svg class="brand-logo oktaedr" viewBox="6 6 88 88" aria-hidden="true" focusable="false"><polygon points="50,8 12,48 40,58" fill="#FFFFFF"/><polygon points="50,8 40,58 88,46" fill="#D5D8DE"/><polygon points="12,48 40,58 50,92" fill="#8B92A0"/><polygon points="40,58 88,46 50,92" fill="#3B3F48"/><polyline points="12,48 62,40 88,46" fill="none" stroke="#141118" stroke-width="1.6" stroke-dasharray="2.5 2.5" opacity=".35"/><g fill="none" stroke="#141118" stroke-width="1.6" stroke-linejoin="round"><polyline points="50,8 40,58 50,92"/><polyline points="12,48 40,58 88,46"/></g><polygon points="50,8 88,46 50,92 12,48" fill="none" stroke="#141118" stroke-width="3.4" stroke-linejoin="round"/></svg>
+      <svg class="brand-logo oktaedr" viewBox="6 6 88 88" aria-hidden="true" focusable="false"><polygon class="okt-f0" points="50,8 12,48 40,58" fill="#FFFFFF"/><polygon class="okt-f1" points="50,8 40,58 88,46" fill="#D5D8DE"/><polygon class="okt-f2" points="12,48 40,58 50,92" fill="#8B92A0"/><polygon class="okt-f3" points="40,58 88,46 50,92" fill="#3B3F48"/><polyline points="12,48 62,40 88,46" fill="none" stroke="#141118" stroke-width="1.6" stroke-dasharray="2.5 2.5" opacity=".35"/><g fill="none" stroke="#141118" stroke-width="1.6" stroke-linejoin="round"><polyline points="50,8 40,58 50,92"/><polyline points="12,48 40,58 88,46"/></g><polygon class="okt-kontur" points="50,8 88,46 50,92 12,48" fill="none" stroke="#141118" stroke-width="3.4" stroke-linejoin="round"/></svg>
       <!-- logo:end -->
-    </span>
+    </button>
     <h1 class="sr-only">Банки задач — задачи одной темы из многих источников</h1>
     <span class="brand-wrap">
     <span class="page-rays" aria-hidden="true"></span>
@@ -100,6 +100,6 @@
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script defer src="assets/site.js?v=1"></script>
-<script defer src="assets/bank.js?v=16"></script>
+<script defer src="assets/bank.js?v=17"></script>
 </body>
 </html>

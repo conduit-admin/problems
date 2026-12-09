@@ -744,11 +744,13 @@
     main.appendChild(el("div", "empty", text));
   }
 
-  /* Знак в шапке — кнопка: нажатие запускает вспышку лучей и меняет
-     тему (assets/site.js), как на других сайтах. Класс снимается
-     и ставится заново, чтобы вспышка повторялась и при нажатии подряд.
-     Золотой отклик пилюль — там же. */
-  document.querySelectorAll(".znak-btn").forEach(function (btn) {
+  /* Логотип и знак в шапке — кнопки: логотип поворачивает кристалл,
+     знак запускает вспышку лучей и меняет тему (assets/site.js), как
+     на других сайтах. Класс снимается и ставится заново, чтобы анимация
+     повторялась и при нажатии подряд. Анимации внутри кнопки одной
+     длины: первая кончилась — кончились все. Золотой отклик пилюль —
+     в assets/site.js. */
+  document.querySelectorAll(".logo").forEach(function (btn) {
     btn.addEventListener("click", function () {
       btn.classList.remove("tap");
       void btn.offsetWidth;

@@ -202,7 +202,39 @@ body {
    плашки логотипов на 11-1 и сайте курса. Поле рисунка квадратное
    с запасом под контур (viewBox в разметке). */
 .oktaedr { width: 69px; height: 69px; }
-.oktaedr-logo { border-radius: 0; margin-left: -3px; }
+.oktaedr-btn { border-radius: 0; margin-left: -3px; }
+
+/* Ночью чёрный контур слился бы с фоном — он молочный, как текст.
+   Рёбра внутри лежат на гранях и остаются чёрными. */
+[data-theme="dark"] .okt-kontur { stroke: var(--ink); }
+
+/* Нажатие — кристалл поворачивается к свету: тона граней за 0,9 секунды
+   обходят круг по часовой стрелке (сверху слева → сверху справа →
+   снизу справа → снизу слева) и возвращаются, а сам ромб на середине
+   сужается, будто повёрнут ребром. Все анимации одной длины: по концу
+   любой bank.js снимает tap. */
+.oktaedr-btn.tap .oktaedr { animation: okt-povorot .9s ease-in-out; }
+.oktaedr-btn.tap .okt-f0 { animation: okt-f0 .9s ease-in-out; }
+.oktaedr-btn.tap .okt-f1 { animation: okt-f1 .9s ease-in-out; }
+.oktaedr-btn.tap .okt-f2 { animation: okt-f2 .9s ease-in-out; }
+.oktaedr-btn.tap .okt-f3 { animation: okt-f3 .9s ease-in-out; }
+
+@keyframes okt-povorot {
+  0%, 100% { transform: scaleX(1); }
+  50%      { transform: scaleX(.84); }
+}
+@keyframes okt-f0 {
+  0%, 100% { fill: #FFFFFF; } 25% { fill: #8B92A0; } 50% { fill: #3B3F48; } 75% { fill: #D5D8DE; }
+}
+@keyframes okt-f1 {
+  0%, 100% { fill: #D5D8DE; } 25% { fill: #FFFFFF; } 50% { fill: #8B92A0; } 75% { fill: #3B3F48; }
+}
+@keyframes okt-f2 {
+  0%, 100% { fill: #8B92A0; } 25% { fill: #3B3F48; } 50% { fill: #D5D8DE; } 75% { fill: #FFFFFF; }
+}
+@keyframes okt-f3 {
+  0%, 100% { fill: #3B3F48; } 25% { fill: #D5D8DE; } 50% { fill: #FFFFFF; } 75% { fill: #8B92A0; }
+}
 
 /* Жёлтое кольцо цвета лучей — только у знака и только на сайте,
    у самого знака его нет: так же, как на «Лучезарности». */
