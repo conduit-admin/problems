@@ -28,21 +28,21 @@
      Карточка — подписи, условие, кнопка «Решение». Что показывать,
      задаёт адрес, см. начало assets/bank.js. Данные — data/banki.json,
      его пишет скрипт выкладки из папок банка в knowledge. -->
-<!-- Логотип «Мозаика» (04.12.2026, владелец): три плоские фигуры без
-     обводки — жёлтый круг, синий квадрат поверх него, красный
-     треугольник поверх обоих; свои цвета, вне палитры «Бумаги».
-     До неё — лемниската цвета хвои, ещё раньше чёрный «Фасад».
-     Рисунок, значки и иконки собирает .agent/meta/banki-logo.py
-     в knowledge, руками не править. -->
-<link rel="icon" href="assets/favicon.svg?v=5" type="image/svg+xml">
-<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png?v=6">
+<!-- Логотип «Октаэдр» (10.12.2026, владелец): кристалл-восьмигранник
+     в стали «Бумаги» — четыре грани от белой до графитовой, чёрный
+     контур, задние рёбра бледным пунктиром. Рисунок, значки и иконки
+     собирает .agent/meta/banki-logo.py в knowledge, руками не править.
+     Имена файлов значков новые при каждой смене рисунка: браузер
+     и Windows помнят значок по пути. -->
+<link rel="icon" href="assets/favicon-oktaedr.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/oktaedr-180.png">
 <!-- Манифест — для Android, как у 11-1 и сайта курса: без него Chrome
      при «Добавить на главный экран» берёт имя и иконку наугад. -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="assets/fonts/golos-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <!-- KaTeX — формулы условий, та же версия, что на «Лучезарности». -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
-<link rel="stylesheet" href="assets/style.css?v=18">
+<link rel="stylesheet" href="assets/style.css?v=19">
 </head>
 <body>
 <div class="wrap">
@@ -53,10 +53,10 @@
          страница не перезагружается. Обёртка знака держит под ним фон
          страницы — лучи из его центра. Рисунки встроены в разметку: приходят вместе
          со страницей и не мигают пустым местом. -->
-    <span class="logo mozaika-logo" role="img" aria-label="Банки задач">
-      <!-- Тот же рисунок, что assets/logo.svg; поле — по самим фигурам. -->
+    <span class="logo oktaedr-logo" role="img" aria-label="Банки задач">
+      <!-- Тот же рисунок, что assets/oktaedr.svg. -->
       <!-- logo:start -->
-      <svg class="brand-logo mozaika" viewBox="10 12 78 78" aria-hidden="true" focusable="false"><circle cx="38" cy="40" r="28" fill="#F2B64A"/><rect x="44" y="46" width="44" height="44" fill="#2F5BD3"/><polygon points="12,90 38,52 64,90" fill="#E4503A"/></svg>
+      <svg class="brand-logo oktaedr" viewBox="6 6 88 88" aria-hidden="true" focusable="false"><polygon points="50,8 12,48 40,58" fill="#FFFFFF"/><polygon points="50,8 40,58 88,46" fill="#D5D8DE"/><polygon points="12,48 40,58 50,92" fill="#8B92A0"/><polygon points="40,58 88,46 50,92" fill="#3B3F48"/><polyline points="12,48 62,40 88,46" fill="none" stroke="#141118" stroke-width="1.6" stroke-dasharray="2.5 2.5" opacity=".35"/><g fill="none" stroke="#141118" stroke-width="1.6" stroke-linejoin="round"><polyline points="50,8 40,58 50,92"/><polyline points="12,48 40,58 88,46"/></g><polygon points="50,8 88,46 50,92 12,48" fill="none" stroke="#141118" stroke-width="3.4" stroke-linejoin="round"/></svg>
       <!-- logo:end -->
     </span>
     <h1 class="sr-only">Банки задач — задачи одной темы из многих источников</h1>
