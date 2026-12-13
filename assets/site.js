@@ -14,8 +14,9 @@
      включённая на одном, включена на всех. */
   var THEME_KEY = "conduit-admin:theme";
 
-  function enableThemeSwitch() {
-    var btn = document.querySelector(".znak-btn");
+  /* site-theme:start */
+  function enableThemeSwitch(selector) {
+    var btn = document.querySelector(selector);
     if (!btn) return;
     var root = document.documentElement;
     var meta = document.querySelector('meta[name="theme-color"]');
@@ -33,25 +34,54 @@
 
     show(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
 
-    /* Новая тема раскрывается кругом из центра знака за 0,55 с. Центр
-       берётся по месту знака в кадре перехода: на телефоне кадр больше
-       окна. Где перехода нет или движение выключено — тема меняется сразу. */
+    function reduced() {
+      return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }
+
+    /* Новая тема раскрывается кругом из центра знака: браузер снимает кадр
+       «до», ставит тему, и новый кадр открывается окружностью, пока не
+       накроет экран. Где такого перехода нет или движение выключено
+       в системе, тема меняется сразу.
+
+       Центр и радиус считаются в координатах кадра, а не окна: на телефоне
+       кадр больше окна — захватывает место под строкой адреса. Поэтому знак
+       на время перехода снимается отдельным слоем: его место в кадре —
+       точный центр круга, размер кадра даёт радиус. */
+    var CIRCLE_MS = 550;
+    var active = null;
+    var wanted = root.getAttribute("data-theme");
+
     function switchTo(theme) {
+      wanted = theme;
+      // При повторном нажатии завершаем начатый круг. Даже если
+      // снимок ещё не готов, его обработчик применит последний выбор.
+      if (active) {
+        active.skipTransition();
+        show(wanted);
+        return;
+      }
       if (!document.startViewTransition || reduced()) { show(theme); return; }
       btn.style.viewTransitionName = "theme-origin";
-      var vt = document.startViewTransition(function () { show(theme); });
+      var vt = active = document.startViewTransition(function () {
+        root.setAttribute("data-theme-changing", "");
+        show(wanted);
+      });
       vt.ready.then(function () {
         var c = circleFrom();
         var at = "px at " + c.x + "px " + c.y + "px)";
         root.animate(
           { clipPath: ["circle(0" + at, "circle(" + c.r + at] },
-          { duration: 550, easing: "cubic-bezier(.4, 0, .2, 1)",
+          { duration: CIRCLE_MS, easing: "cubic-bezier(.4, 0, .2, 1)",
             pseudoElement: "::view-transition-new(root)" });
       }).catch(function () { /* переход прерван — тема уже стоит */ });
-      vt.finished.then(unname, unname);
+      vt.finished.then(finish, finish);
     }
 
-    function unname() { btn.style.viewTransitionName = ""; }
+    function finish() {
+      active = null;
+      btn.style.viewTransitionName = "";
+      root.removeAttribute("data-theme-changing");
+    }
 
     function circleFrom() {
       var mark = getComputedStyle(root, "::view-transition-group(theme-origin)");
@@ -78,18 +108,21 @@
     }
 
     btn.addEventListener("click", function () {
-      var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      var next = wanted === "dark" ? "light" : "dark";
       try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
       switchTo(next);
     });
 
-    var follow = function (e) {
+    function follow(e) {
       var s = saved();
-      if (s !== "light" && s !== "dark") show(e.matches ? "dark" : "light");
-    };
+      if (s === "light" || s === "dark") return;
+      wanted = e.matches ? "dark" : "light";
+      show(wanted);
+    }
     if (media.addEventListener) media.addEventListener("change", follow);
     else if (media.addListener) media.addListener(follow);
   }
+  /* site-theme:end */
 
   function reduced() {
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -137,7 +170,7 @@
     document.body.appendChild(fx);
   }
 
-  function start() { enableThemeSwitch(); enableStroke(); }
+  function start() { enableThemeSwitch(".znak-btn"); enableStroke(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
 })();

@@ -44,8 +44,7 @@
   --page-rays: url("luchi.svg?v=dac848dc");
 
   --black: #141118;
-  --frame: 2.5px solid var(--black);
-  --frame-sm: 2px solid var(--black);
+  --frame: 2px solid var(--black);
 
   --radius: 14px;
   --radius-sm: 10px;
@@ -493,7 +492,7 @@ body {
 .fix-pill {
   flex: none;
   padding: 0 8px;
-  border: var(--frame-sm);
+  border: var(--frame);
   border-radius: 999px;
   background: var(--surface);
   color: var(--black);
@@ -526,7 +525,7 @@ body {
 
 .thumb {
   padding: 3px;
-  border: var(--frame-sm);
+  border: 1px solid var(--black);
   border-radius: 9px;
   background: var(--paper);
   object-fit: contain;
@@ -646,7 +645,7 @@ body {
   gap: 7px;
   min-height: var(--tap);
   padding: 0 16px;
-  border: var(--frame-sm);
+  border: var(--frame);
   border-radius: 999px;
   background: var(--surface);
   color: var(--black);
@@ -854,7 +853,7 @@ body {
   gap: 6px;
   min-height: 40px;
   padding: 0 13px;
-  border: var(--frame-sm);
+  border: var(--frame);
   border-radius: 999px;
   background: var(--surface);
   color: var(--black);
@@ -991,7 +990,7 @@ body {
 .bz-grp {
   margin: 4px 0 0;
   padding: 8px 16px;
-  border: var(--frame-sm);
+  border: var(--frame);
   border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--black);
@@ -1144,8 +1143,8 @@ a.bz-code:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; 
   isolation: isolate;
   margin: -22px -24px 0;
   padding: 18px 24px 16px;
-  border-bottom: var(--frame-sm);
-  border-radius: calc(var(--radius) - 2.5px) calc(var(--radius) - 2.5px) 0 0;
+  border-bottom: var(--frame);
+  border-radius: calc(var(--radius) - 2px) calc(var(--radius) - 2px) 0 0;
   background-color: var(--plat-plate);
   background-image: var(--plate-sheen), var(--plat-face);
   box-shadow: inset 0 1px 0 var(--plat-light);
@@ -1216,7 +1215,7 @@ a.bz-code:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; 
 .note blockquote {
   margin: 12px 0;
   padding-left: 14px;
-  border-left: 2.5px solid var(--black);
+  border-left: 2px solid var(--black);
 }
 
 .note hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
@@ -1253,7 +1252,7 @@ a.bz-code:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; 
 .seg {
   display: inline-flex;
   padding: 2px;
-  border: var(--frame-sm);
+  border: var(--frame);
   border-radius: 999px;
   background: var(--surface);
 }
@@ -1390,7 +1389,7 @@ a.bz-code:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; 
 .flt-year select {
   min-height: 40px;
   padding: 0 10px;
-  border: var(--frame-sm);
+  border: var(--frame);
   border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--black);
@@ -1472,8 +1471,7 @@ a.bz-code:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; 
   --line: #4A4752;
 
   --black: #EBE7F0;
-  --frame: 2.5px solid #C9C4D1;
-  --frame-sm: 2px solid #C9C4D1;
+  --frame: 2px solid #C9C4D1;
 
   /* ночной брусок — графит: свет только по верхней грани и слабый,
      торец темнее лица, но не чёрный, иначе на чёрной странице его нет */
@@ -1517,4 +1515,9 @@ a.bz-code:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; 
    без собственного растворения, круг вырезает скрипт. Слой знака
    (theme-origin) трогать нельзя: по нему скрипт находит центр круга,
    а спрячешь его кадры — знак на полсекунды исчезнет. */
+/* site-theme:start */
+/* При раскрытии круга цвет кнопок и рамок уже должен быть конечным.
+   Вспышка знака работает через animation и остаётся видна. */
+:root[data-theme-changing] * { transition: none !important; }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+/* site-theme:end */
