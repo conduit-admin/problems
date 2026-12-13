@@ -8,12 +8,12 @@
    «Выдать», под ней список задач. Разделов по банкам и вкладок больше нет.
    Фильтры:
      Откуда     перечневые олимпиады, ВсОШ или сборники — поле gruppa банка;
-     дальше     в перечнях — олимпиада (банк), во ВсОШ — этап (поле etap
+     Источник   в перечнях — олимпиада (банк), во ВсОШ — этап (поле etap
                 источника), в сборниках — сборник (банк);
      Класс      поле klassy записи; задача без классов подходит к любому;
      Годы       поле year записи — год конца учебного года;
      Тема, Сложность — поля tema и slozhnost записи; пока не проставлены,
-                фильтр виден, но пуст.
+                фильтр скрыт.
    Внутри строки выбранное складывается через «или», строки между собой —
    через «и». Ничего не выбрано — значит, любое.
 
@@ -556,42 +556,6 @@
       });
     });
 
-    /* Олимпиада / этап / сборник. Пилюли всех трёх групп собраны сразу
-       и лежат стопкой в одной клетке сетки; видна одна, остальные
-       прозрачны, но место держат. Высота строки — по самой высокой
-       группе, и строки ниже не прыгают при смене группы. Пока группа
-       не выбрана — подсказка на том же месте. */
-    var ro = fRow("Олимпиада");
-    var stackO = el("div", "flt-layers");
-    ro.body.appendChild(stackO);
-    panel.appendChild(ro.row);
-    var hint = el("div", "flt-layer flt-none", "сначала выберите, откуда");
-    stackO.appendChild(hint);
-    var layers = GROUPS.map(function (g) {
-      var box = el("div", "flt-layer");
-      stackO.appendChild(box);
-      var opts = optionsO(g[0]), names = {};
-      opts.forEach(function (o) { names[o[0]] = o[1]; });
-      var up = multi(box, "o", opts.map(function (o) { return o[0]; }),
-        function (v) { return names[v]; },
-        function (t, v) { return t.o === v; });
-      return { g: g, box: box, up: up };
-    });
-    function showO() {
-      var cur = null;
-      layers.forEach(function (L) {
-        var on = L.g[0] === F.g;
-        L.box.classList.toggle("off", !on);
-        L.box.inert = !on;
-        if (on) cur = L;
-      });
-      hint.classList.toggle("off", !!cur);
-      ro.label.textContent = cur ? cur.g[2] : "Олимпиада";
-      ro.label.classList.toggle("flt-label-off", !cur);
-    }
-    showO();
-    ups.push(function () { layers.forEach(function (L) { if (L.g[0] === F.g) L.up(); }); });
-
     /* Класс. */
     var rk = fRow("Класс");
     var ks = distinct(function (t) { return t.k; }).sort(function (a, b) { return a - b; });
@@ -626,17 +590,41 @@
     });
     panel.appendChild(ry.row);
 
-    /* Тема и сложность — пока в банках их нет, строка говорит об этом. */
+    /* Тема и сложность появятся вместе с первыми значениями в банках. */
     [["Тема", "t", function (t) { return t.tema; },
       function (t, v) { return t.tema.indexOf(v) >= 0; }],
      ["Сложность", "s", function (t) { return t.sl; },
       function (t, v) { return t.sl === v; }]].forEach(function (d) {
       var r = fRow(d[0]);
       var vals = distinct(d[2]).sort(function (a, b) { return String(a).localeCompare(String(b), "ru"); });
-      if (vals.length) ups.push(multi(r.body, d[1], vals, String, d[3]));
-      else r.body.appendChild(el("span", "flt-none", "ещё не проставлены"));
+      if (!vals.length) return;
+      ups.push(multi(r.body, d[1], vals, String, d[3]));
       panel.appendChild(r.row);
     });
+
+    /* Зависимый фильтр идёт последним, чтобы смена источника
+       не двигала класс и годы. Списки создаём при первом выборе. */
+    var ro = fRow("Олимпиада");
+    panel.appendChild(ro.row);
+    var lists = new Map();
+    function showO() {
+      var group = GROUPS.find(function (g) { return g[0] === F.g; });
+      ro.row.hidden = !group;
+      if (!group) return;
+      ro.label.textContent = group[2];
+      if (!lists.has(F.g)) {
+        var box = el("div");
+        var opts = optionsO(F.g), names = {};
+        opts.forEach(function (o) { names[o[0]] = o[1]; });
+        var up = multi(box, "o", opts.map(function (o) { return o[0]; }),
+          function (v) { return names[v]; },
+          function (t, v) { return t.o === v; });
+        lists.set(F.g, { box: box, up: up });
+      }
+      ro.body.replaceChildren(lists.get(F.g).box);
+    }
+    showO();
+    ups.push(function () { if (!ro.row.hidden) lists.get(F.g).up(); });
 
     /* Выдать и сбросить. Число на «Выдать» — сколько задач выйдет. */
     var act = el("div", "flt-act");

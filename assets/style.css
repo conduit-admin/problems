@@ -108,7 +108,7 @@ html {
 
 @supports (overflow: clip) {
   html { overflow: auto; }
-  body { overflow: clip; }
+  body { overflow: clip; min-height: 100vh; min-height: 100dvh; }
 
   .page-rays {
     display: block;
@@ -1382,7 +1382,6 @@ a.bz-code:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; 
 
 .flt-chips { gap: 6px; }
 .flt-chips .pill:disabled { opacity: .35; cursor: default; background: var(--surface); }
-.flt-none { display: inline-block; padding-top: 9px; color: var(--ink-muted); font-size: 15.5px; }
 
 /* Годы — два обычных выпадающих списка: родной select на телефоне
    открывает системное колесо, удобнее любых своих пилюль на 17 лет. */
@@ -1417,7 +1416,6 @@ a.bz-code:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; 
   .flt { padding: 2px 12px 14px; }
   .flt-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .flt-label { padding-top: 0; }
-  .flt-none { padding-top: 0; }
 }
 
 /* ── карточка задачи: подписи и низ ─────────────────────────
@@ -1454,13 +1452,6 @@ a.bz-code:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; 
   font-size: 13px;
   line-height: 1.5;
 }
-/* Строка олимпиад, этапов и сборников — стопка слоёв в одной клетке
-   сетки: виден один, остальные прозрачны, но держат высоту. Так строки
-   ниже не прыгают, когда меняется группа. */
-.flt-layers { display: grid; grid-template-columns: minmax(0, 1fr); }
-.flt-layer { grid-area: 1 / 1; min-width: 0; }
-.flt-layer.off { visibility: hidden; }
-.flt-label-off { color: var(--ink-muted); }
 /* ── ночная тема ───────────────────────────────────────────
 
    Зеркало дневной, как на «Лучезарности»: страница и лист — чистый
