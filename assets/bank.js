@@ -920,13 +920,9 @@
     var outline = svg.querySelector(".okt-kontur");
     var reduced = matchMedia("(prefers-reduced-motion: reduce)");
     var running = false;
-    var fills = faces.map(function (f) { return f.getAttribute("fill"); });
+    var rgb;
     var points = Array.from(svg.querySelectorAll("[points]")).map(function (node) {
       return [node, node.getAttribute("points")];
-    });
-
-    var rgb = fills.map(function (fill) {
-      return fill.slice(1).match(/../g).map(function (hex) { return parseInt(hex, 16); });
     });
 
     function draw(angle) {
@@ -955,18 +951,22 @@
         var channels = rgb[i].map(function (k) {
           return Math.round(k + [0,-57,58,-26][i] * light);
         });
-        face.setAttribute("fill", "rgb(" + channels.join(",") + ")");
+        face.style.fill = "rgb(" + channels.join(",") + ")";
       });
     }
     button.addEventListener("click", function () {
       if (running || reduced.matches) return;
       running = true;
+      // Берём цвета текущей темы перед каждым поворотом.
+      rgb = faces.map(function (face) {
+        return getComputedStyle(face).fill.match(/\d+/g).slice(0, 3).map(Number);
+      });
       var start = performance.now();
       function frame(now) {
         var t = Math.max(0, (now - start) / 900);
         if (t >= 1 || reduced.matches) {
           points.forEach(function (p) { p[0].setAttribute("points", p[1]); });
-          faces.forEach(function (f, i) { f.setAttribute("fill", fills[i]); });
+          faces.forEach(function (f) { f.style.removeProperty("fill"); });
           running = false;
           return;
         }
