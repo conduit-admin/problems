@@ -834,13 +834,77 @@
     main.appendChild(el("div", "empty", text));
   }
 
-  /* Логотип и знак в шапке — кнопки: логотип поворачивает кристалл,
-     знак запускает вспышку лучей и меняет тему (assets/site.js), как
-     на других сайтах. Класс снимается и ставится заново, чтобы анимация
-     повторялась и при нажатии подряд. Анимации внутри кнопки одной
-     длины: первая кончилась — кончились все. Золотой отклик пилюль —
-     в assets/site.js. */
-  document.querySelectorAll(".logo").forEach(function (btn) {
+  /* Поворот к свету. У исходного рисунка экватор слегка
+     асимметричен. Вращаем пары противоположных вершин вокруг их
+     середин, сохраняя смещение каждой пары и неподвижные полюса. */
+  function enableCrystal(button) {
+    var svg = button.querySelector(".oktaedr");
+    var faces = Array.from(svg.querySelectorAll("polygon[class^='okt-f']"));
+    var lines = svg.querySelectorAll("polyline");
+    var outline = svg.querySelector(".okt-kontur");
+    var reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    var running = false;
+    var fills = faces.map(function (f) { return f.getAttribute("fill"); });
+    var points = Array.from(svg.querySelectorAll("[points]")).map(function (node) {
+      return [node, node.getAttribute("points")];
+    });
+
+    var rgb = fills.map(function (fill) {
+      return fill.slice(1).match(/../g).map(function (hex) { return parseInt(hex, 16); });
+    });
+
+    function draw(angle) {
+      var c = Math.cos(angle), s = Math.sin(angle);
+      // Полуоси проекции — (38, −1) вправо и (−11, 9) к зрителю.
+      var x = 38*c + 11*s, y = -c - 9*s;
+      var u = -11*c + 38*s, v = 9*c + s;
+      var left = [50-x, 47-y], right = [50+x, 47+y];
+      var front = [51+u, 49+v], back = [51-u, 49-v];
+      var top = [50,8], bottom = [50,92];
+      function set(node, vertices) {
+        node.setAttribute("points", vertices.join(" "));
+      }
+      set(faces[0], [top,left,front]);
+      set(faces[1], [top,front,right]);
+      set(faces[2], [left,front,bottom]);
+      set(faces[3], [front,right,bottom]);
+      set(lines[0], [left,back,right]);
+      set(lines[1], [top,front,bottom]);
+      set(lines[2], [left,front,right]);
+      set(outline, [top,right,bottom,left]);
+
+      // Свет слева сверху. На середине поворота левая грань ловит свет.
+      var light = Math.sin(angle * 2);
+      faces.forEach(function (face, i) {
+        var channels = rgb[i].map(function (k) {
+          return Math.round(k + [0,-57,58,-26][i] * light);
+        });
+        face.setAttribute("fill", "rgb(" + channels.join(",") + ")");
+      });
+    }
+    button.addEventListener("click", function () {
+      if (running || reduced.matches) return;
+      running = true;
+      var start = performance.now();
+      function frame(now) {
+        var t = Math.max(0, (now - start) / 900);
+        if (t >= 1 || reduced.matches) {
+          points.forEach(function (p) { p[0].setAttribute("points", p[1]); });
+          faces.forEach(function (f, i) { f.setAttribute("fill", fills[i]); });
+          running = false;
+          return;
+        }
+        var phase = t < .42 ? t / .42 : (1 - t) / .58;
+        draw(.66 * (1 - Math.cos(Math.PI * phase)) / 2);
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+  enableCrystal(document.querySelector(".oktaedr-btn"));
+
+  /* Вспышка лучей справа. Смена темы — в assets/site.js. */
+  document.querySelectorAll(".znak-btn").forEach(function (btn) {
     btn.addEventListener("click", function () {
       btn.classList.remove("tap");
       void btn.offsetWidth;
