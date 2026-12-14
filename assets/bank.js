@@ -29,7 +29,7 @@
 (function () {
   "use strict";
 
-  var DATA = null, TASKS = [], BYCODE = {};
+  var DATA = null, TASKS = [], BYCODE = Object.create(null);
   var PAGE = 30;
 
   var GROUPS = [
@@ -147,6 +147,25 @@
       im.loading = "lazy";
       im.decoding = "async";
       if (!im.alt) im.alt = "Рисунок к задаче";
+      if (im.closest("a")) return;
+      var zoom = el("button", "bz-zoom");
+      zoom.type = "button";
+      zoom.setAttribute("aria-label", "Увеличить рисунок. " + im.alt);
+      im.replaceWith(zoom);
+      zoom.appendChild(im);
+      zoom.addEventListener("click", function () {
+        var dialog = el("dialog", "bz-picture");
+        dialog.setAttribute("aria-label", im.alt);
+        var close = el("button", "pill pill-sm", "Закрыть");
+        close.type = "button";
+        var picture = im.cloneNode();
+        picture.loading = "eager";
+        dialog.append(close, picture);
+        document.body.appendChild(dialog);
+        dialog.addEventListener("click", function () { dialog.close(); });
+        dialog.addEventListener("close", function () { dialog.remove(); });
+        dialog.showModal();
+      });
     });
     host.querySelectorAll("table").forEach(function (t) {
       var wrap = el("div", "tbl");
@@ -229,7 +248,7 @@
   }
 
   /* ── фильтр ─────────────────────────────────────────────── */
-  function blankF() { return { g: "", o: [], k: [], y1: 0, y2: 0, t: [], s: [] }; }
+  function blankF() { return { q: "", g: "", o: [], k: [], y1: 0, y2: 0, t: [], s: [] }; }
 
   var F = blankF();
 
@@ -239,11 +258,27 @@
     return false;
   }
 
+  function normalize(value) {
+    return value.toLowerCase().replace(/ё/g, "е").replace(/[‐‑–—−]/g, "-");
+  }
+
+  // Кэшируем совпадение для всех счётчиков одного запроса.
+  function matches(t, query) {
+    if (t.query !== query) {
+      if (!t.search) t.search = normalize([t.e.code, t.s.name, t.b.title, t.e.cond].join(" "));
+      var q = normalize(query).replace(/^#/, "");
+      t.match = q.split(/\s+/).every(function (word) { return t.search.includes(word); });
+      t.query = query;
+    }
+    return t.match;
+  }
+
   /* Подходит ли задача к фильтру; skip — какую строку не учитывать
      (для чисел на её же пилюлях). */
   function fits(t, f, skip) {
+    if (f.q && !matches(t, f.q)) return false;
     if (skip !== "g" && f.g && t.g !== f.g) return false;
-    if (skip !== "o" && f.o.length && f.o.indexOf(t.o) < 0) return false;
+    if (skip !== "g" && skip !== "o" && f.o.length && f.o.indexOf(t.o) < 0) return false;
     if (skip !== "k" && f.k.length && t.k.length && !anyIn(t.k, f.k)) return false;
     if (skip !== "y") {
       if (f.y1 && t.year && t.year < f.y1) return false;
@@ -268,6 +303,7 @@
 
   function hashOfF(f) {
     var p = [];
+    if (f.q) p.push("q=" + encodeURIComponent(f.q));
     if (f.g) p.push("g=" + f.g);
     if (f.o.length) p.push("o=" + f.o.map(encodeURIComponent).join(","));
     if (f.k.length) p.push("k=" + f.k.join(","));
@@ -284,7 +320,8 @@
       if (i < 0) return;
       var k = kv.slice(0, i), v = kv.slice(i + 1);
       var list = v ? v.split(",").map(dec).filter(Boolean) : [];
-      if (k === "g" && GROUPS.some(function (g) { return g[0] === v; })) f.g = v;
+      if (k === "q") f.q = dec(v).trim();
+      else if (k === "g" && GROUPS.some(function (g) { return g[0] === v; })) f.g = v;
       else if (k === "o") f.o = list;
       else if (k === "k") f.k = list.map(Number).filter(Boolean);
       else if (k === "y") {
@@ -384,7 +421,12 @@
     var box = el("div", "bz-more");
     if (pole["Ответ"]) box.appendChild(part("Ответ", pole["Ответ"]));
     if (pole["Пара"]) box.appendChild(part("Пара", pole["Пара"]));
-    if (sol) box.appendChild(part("Решение", sol));
+    if (sol && pole["Ответ"]) {
+      var details = el("details", "bz-proof");
+      details.appendChild(el("summary", null, "Решение"));
+      details.appendChild(md(sol, "md bz-text"));
+      box.appendChild(details);
+    } else if (sol) box.appendChild(part("Решение", sol));
     var info = el("dl", "bz-meta");
     function line(k, fill) {
       var r = el("div");
@@ -412,7 +454,7 @@
     var pole = {};
     t.e.pole.forEach(function (p) { pole[p[0]] = p[1]; });
     var sol = solutionText(pole["Решение"]);
-    var label = sol ? "Решение" : pole["Ответ"] ? "Ответ" : "Подробнее";
+    var label = pole["Ответ"] ? "Ответ" : sol ? "Решение" : "Подробнее";
 
     var foot = el("div", "bz-foot");
     var btn = el("button", "pill pill-sm bz-open");
@@ -435,11 +477,18 @@
         typeset(extra);
       }
       box.classList.toggle("open", open);
-      if (extra) extra.hidden = !open;
+      if (extra) {
+        extra.hidden = !open;
+        if (!open) extra.querySelectorAll("details").forEach(function (d) { d.open = false; });
+      }
       btn.setAttribute("aria-expanded", String(open));
     }
     btn.addEventListener("click", function () { toggle(!box.classList.contains("open")); });
-    box.expand = function () { toggle(true); };
+    box.expand = function () {
+      toggle(true);
+      var proof = extra.querySelector("details");
+      if (proof) proof.open = true;
+    };
     later(box);
     return box;
   }
@@ -459,9 +508,10 @@
 
   /* Строка фильтра: подпись слева, пилюли справа; на телефоне подпись
      над пилюлями. */
-  function fRow(label) {
+  function fRow(label, field) {
     var r = el("div", "flt-row");
-    var l = el("div", "flt-label", label);
+    var l = el(field ? "label" : "div", "flt-label", label);
+    if (field) l.htmlFor = field;
     var body = el("div", "flt-body");
     r.appendChild(l);
     r.appendChild(body);
@@ -529,6 +579,26 @@
     var panel = el("div", "flt");
     var ups = [];
 
+    var search = fRow("Поиск", "task-search");
+    var input = el("input", "flt-search");
+    input.type = "search";
+    input.id = "task-search";
+    input.placeholder = "Код, источник, условие";
+    input.setAttribute("aria-label", "Поиск по коду, источнику или условию");
+    input.enterKeyHint = "search";
+    input.addEventListener("input", function () {
+      F.q = input.value.trim();
+      refresh();
+    });
+    input.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" && !ev.isComposing) go.click();
+    });
+    search.body.appendChild(input);
+    panel.appendChild(search.row);
+    ups.push(function () { if (input.value.trim() !== F.q) input.value = F.q; });
+    panel.tabIndex = -1;
+    ui.panel = panel;
+
     /* Откуда: одна группа или все. */
     var rg = fRow("Откуда");
     var seg = el("div", "chips flt-chips");
@@ -548,6 +618,7 @@
     rg.body.appendChild(seg);
     panel.appendChild(rg.row);
     ups.push(function () {
+      // Смена группы снимает и зависимый фильтр источника.
       var base = TASKS.filter(function (t) { return fits(t, F, "g"); });
       gBtns.forEach(function (x) {
         var n = x.g ? base.filter(function (t) { return t.g === x.g; }).length : base.length;
@@ -559,7 +630,7 @@
     /* Класс. */
     var rk = fRow("Класс");
     var ks = distinct(function (t) { return t.k; }).sort(function (a, b) { return a - b; });
-    ups.push(multi(rk.body, "k", ks, String, function (t, v) { return t.k.indexOf(v) >= 0; }));
+    ups.push(multi(rk.body, "k", ks, String, function (t, v) { return !t.k.length || t.k.indexOf(v) >= 0; }));
     panel.appendChild(rk.row);
 
     /* Годы — «с» и «по», учебными годами. */
@@ -633,6 +704,7 @@
     go.appendChild(el("span", null, "Выдать"));
     var goN = el("span", "pill-count");
     fixWidth(goN, TASKS.length, 14);
+    goN.setAttribute("aria-live", "polite");
     go.appendChild(goN);
     go.addEventListener("click", function () {
       setHash(hashOfF(F));
@@ -642,16 +714,29 @@
     reset.type = "button";
     reset.addEventListener("click", function () {
       F = blankF();
+      input.value = "";
+      setHash("");
+      ui.res.hidden = true;
+      ui.res.replaceChildren();
       showO();
       refresh();
     });
     act.appendChild(go);
     act.appendChild(reset);
+    var status = el("span", "flt-status");
+    status.setAttribute("role", "status");
+    act.appendChild(status);
     panel.appendChild(act);
     ups.push(function () {
       var n = TASKS.filter(function (t) { return fits(t, F); }).length;
       goN.textContent = String(n);
-      go.disabled = n === 0;
+      var reversed = F.y1 && F.y2 && F.y1 > F.y2;
+      go.disabled = !n || !!reversed;
+      status.textContent = reversed ? "Начальный год позже конечного." :
+        !n ? "Задач нет. Измените запрос или снимите фильтр." : "";
+      if (ui.res && ui.res.hasChildNodes()) {
+        ui.res.hidden = ui.applied !== hashOfF(F);
+      }
     });
 
     sec.appendChild(panel);
@@ -666,9 +751,19 @@
      на телефоне — секунды и десятки тысяч узлов страницы. */
   function showList(list, scroll, title) {
     var sec = ui.res;
+    ui.applied = hashOfF(F);
+    if (watcher) watcher.disconnect();
     sec.textContent = "";
     sec.hidden = false;
-    sec.appendChild(blockHead(title || "Задачи", list.length));
+    var head = blockHead(title || "Задачи", list.length);
+    var back = el("button", "pill pill-sm", "К фильтрам");
+    back.type = "button";
+    back.addEventListener("click", function () {
+      ui.panel.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    });
+    head.appendChild(back);
+    sec.appendChild(head);
     var stack = el("div", "stack");
     sec.appendChild(stack);
     if (!list.length) {
@@ -687,7 +782,11 @@
     moreBtn.addEventListener("click", next);
     stack.appendChild(moreBtn);
     next();
-    if (scroll) sec.scrollIntoView({ block: "start", behavior: "smooth" });
+    if (scroll) {
+      head.tabIndex = -1;
+      head.focus({ preventScroll: true });
+      sec.scrollIntoView({ block: "start" });
+    }
     return stack;
   }
 
@@ -706,10 +805,13 @@
       F = r.f;
       ui.showO();
       refresh();
-      showList(pick(F), false);
+      showList(pick(F), true);
     } else if (r.view === "task") {
       showTask(r.code);
     } else {
+      F = blankF();
+      ui.showO();
+      refresh();
       ui.res.hidden = true;
       ui.res.textContent = "";
     }

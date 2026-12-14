@@ -1451,6 +1451,68 @@ a.bz-code:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; 
   font-size: 13px;
   line-height: 1.5;
 }
+
+.flt-search {
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: var(--frame);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  background: var(--surface);
+  font: inherit;
+  font-size: 16px;
+}
+.flt-search:focus { outline: 3px solid var(--gold-logo); }
+.flt-status:empty { display: none; }
+.flt-status { font-size: 15px; }
+.flt-chips .pill { max-width: 100%; overflow-wrap: anywhere; }
+.flt-res .block-head { flex-wrap: wrap; padding: 8px 12px; }
+.flt-res .block-count { margin-left: 0; }
+.flt-res .block-head button { margin-left: auto; }
+.bz-foot { flex-wrap: wrap; }
+.bz-code, .bz-tag { overflow-wrap: anywhere; }
+.bz-proof summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
+.bz-proof { min-width: 0; }
+.bz-more > :first-child { padding-top: 0; border-top: 0; }
+.bz-part { grid-template-columns: minmax(0, 1fr); }
+
+/* У широкой формулы своя прокрутка. Остальной текст остаётся на месте. */
+.math[data-d], .katex-display > .katex { display: block; }
+.katex-display > .katex { min-width: max-content; }
+.bz-zoom {
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  margin: 10px auto;
+  cursor: zoom-in;
+}
+.bz-zoom img { margin: 0; }
+.bz-picture {
+  padding: 12px;
+  background: white;
+  border: var(--frame);
+  border-radius: var(--radius);
+  max-width: 98vw;
+  max-height: 96dvh;
+}
+.bz-picture::backdrop { background: rgba(0,0,0,.76); }
+.bz-picture button { display: flex; margin: 0 0 10px auto; }
+.bz-picture img { display: block; width: min(86vw, 880px); max-height: 78dvh; object-fit: contain; cursor: zoom-out; }
+@media (max-width: 560px) {
+  .wrap { padding-inline: 10px; }
+  .bz { padding-inline: 12px; }
+  .flt-row { padding-block: 9px; gap: 5px; }
+  .flt-years { gap: 6px; }
+  .flt-year { gap: 4px; }
+  .flt-year select { padding: 0 4px; }
+  .flt-chips .pill-sm { padding-inline: 10px 6px; gap: 5px; }
+  .flt-search { padding-inline: 8px; }
+  .pill.flt-go { padding-inline: 16px; }
+}
+
 /* ── ночная тема ───────────────────────────────────────────
 
    Зеркало дневной, как на «Лучезарности»: страница и лист — чистый
