@@ -976,7 +976,9 @@ body {
 .bz {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  padding: 11px 16px 12px;
+  --inset: 16px;
+  padding: 0 var(--inset) 12px;
+  overflow: clip;
   background: var(--surface);
   border: var(--frame);
   border-radius: var(--radius);
@@ -1060,7 +1062,6 @@ a.bz-code:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; 
 }
 
 @media (max-width: 560px) {
-  .bz { padding: 10px 14px 11px; }
   .bz-meta > div { grid-template-columns: 1fr; gap: 0; }
 }
 
@@ -1412,19 +1413,35 @@ a.bz-code:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; 
 }
 
 /* ── карточка задачи: подписи и низ ─────────────────────────
-   Подписи над условием — то же, по чему фильтруют: источник, год, класс,
-   тема, сложность. Тихие, мелкие, в тонкой рамке: условие главнее.
-   Внизу кнопка «Решение» и код — ссылка на задачу. */
-.bz-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+   Источник занимает свободное место в сиреневой полосе. Остальные
+   подписи на светлом фоне, при нехватке места переходят ниже. */
+.bz-tags {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 calc(-1 * var(--inset)) 12px;
+  background: #ECE7FC;
+  color: #141118;
+}
 .bz-tag {
-  padding: 2px 9px;
-  border: 1.5px solid var(--line);
-  border-radius: 999px;
-  color: var(--ink-muted);
-  font-size: 13.5px;
+  display: flex;
+  align-items: center;
+  padding: 9px 12px;
+  font-size: 14px;
+  font-weight: 500;
   line-height: 1.35;
 }
-.bz-tag-src { color: var(--black); font-weight: 600; border-color: var(--black); }
+.bz-tag-src {
+  flex: 1 1 200px;
+  padding-left: var(--inset);
+  background: #A593DC;
+  font-weight: 600;
+}
+.bz-tag:last-child { padding-right: var(--inset); }
+.bz-tag:not(:first-child) { border-left: 1px solid #14111824; }
+@media (max-width: 560px) {
+  .bz-tags .bz-tag { padding: 8px 10px; }
+  .bz-tag-src { flex-basis: 160px; }
+}
 
 .bz-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
 .bz-open { gap: 9px; }
@@ -1497,7 +1514,7 @@ a.bz-code:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; 
 .bz-picture img { display: block; width: min(86vw, 880px); max-height: 78dvh; object-fit: contain; cursor: zoom-out; }
 @media (max-width: 560px) {
   .wrap { padding-inline: 10px; }
-  .bz { padding-inline: 12px; }
+  .bz { --inset: 12px; }
   .flt-row { padding-block: 9px; gap: 5px; }
   .flt-years { gap: 6px; }
   .flt-year { gap: 4px; }
