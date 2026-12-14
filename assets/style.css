@@ -1354,6 +1354,28 @@ a.bz-code:focus-visible { outline: 2px solid var(--black); outline-offset: 2px; 
 .flt-chips { gap: 6px; }
 .flt-chips .pill:disabled { opacity: .35; cursor: default; background: var(--surface); }
 
+/* Перечень мыслей открывается отдельно, чтобы не отодвигать выдачу. */
+.flt-thoughts summary {
+  padding: 8px 0;
+  min-height: 40px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 500;
+}
+.flt-thoughts summary:focus-visible { outline: 2px solid currentColor; }
+.flt-modes { gap: 6px; margin: 4px 0 12px; }
+.flt-thoughts .flt-chips { display: grid; grid-template-columns: minmax(0, 1fr); }
+.flt-thoughts .flt-chips .pill {
+  text-align: left;
+  border-radius: 20px;
+  padding-block: 6px;
+  justify-content: space-between;
+}
+.flt-thoughts .pill-count { flex: none; }
+@media (max-width: 420px) {
+  .flt-modes .pill { font-size: 14px; padding-inline: 8px; }
+}
+
 /* Годы — два обычных выпадающих списка: родной select на телефоне
    открывает системное колесо, удобнее любых своих пилюль на 17 лет. */
 .flt-years { display: flex; flex-wrap: wrap; gap: 8px 14px; }

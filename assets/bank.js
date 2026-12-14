@@ -12,6 +12,7 @@
                 источника), в сборниках — сборник (банк);
      Класс      поле klassy записи; задача без классов подходит к любому;
      Годы       поле year записи — год конца учебного года;
+     Мысли     номера из поля «Мысль», хотя бы один или все выбранные;
      Тема, Сложность — поля tema и slozhnost записи; пока не проставлены,
                 фильтр скрыт.
    Внутри строки выбранное складывается через «или», строки между собой —
@@ -188,6 +189,35 @@
 
   /* ── данные ─────────────────────────────────────────────── */
 
+  // Названия из указателя «Теория чисел: мысли».
+  var THOUGHTS = {
+    "М1": "Чётность",
+    "М2": "Двойной подсчёт",
+    "М3": "Исключение неизвестного",
+    "М4": "Границы кратного или остатка",
+    "М5": "Произведение",
+    "М6": "Одинаковые остатки",
+    "М7": "Инвариант по модулю",
+    "М8": "Число групп по остаткам",
+    "М9": "Степени по малому модулю",
+    "М10": "Замена сравнимым",
+    "М11": "Период остатков",
+    "М12": "Спуск",
+    "М13": "Парные делители"
+  };
+
+  function thoughts(entry) {
+    var codes = new Set();
+    entry.pole.forEach(function (field) {
+      if (field[0] !== "Мысль") return;
+      // После названия модуля могут идти несколько номеров и пояснение.
+      field[1].split(/[^\p{L}\p{N}]+/u).forEach(function (word) {
+        if (Object.hasOwn(THOUGHTS, word)) codes.add(word);
+      });
+    });
+    return Array.from(codes);
+  }
+
   /* Все задачи всех банков — одним списком. У задачи: банк, источник,
      запись и вычисленное для фильтров. «Другие источники» темы
      (ДВИ, problems.ru у параметров) идут в тот же сборник. Задачи книг
@@ -207,6 +237,7 @@
             year: e.year || 0,
             k: e.klassy || [],
             tema: e.tema || [],
+            m: thoughts(e),
             sl: e.slozhnost || ""
           };
           TASKS.push(t);
@@ -248,7 +279,7 @@
   }
 
   /* ── фильтр ─────────────────────────────────────────────── */
-  function blankF() { return { q: "", g: "", o: [], k: [], y1: 0, y2: 0, t: [], s: [] }; }
+  function blankF() { return { q: "", g: "", o: [], k: [], y1: 0, y2: 0, t: [], s: [], m: [], all: false }; }
 
   var F = blankF();
 
@@ -284,6 +315,9 @@
       if (f.y1 && t.year && t.year < f.y1) return false;
       if (f.y2 && t.year && t.year > f.y2) return false;
     }
+    if (skip !== "m" && f.m.length) {
+      if (f.all ? !f.m.every(function (v) { return t.m.includes(v); }) : !anyIn(t.m, f.m)) return false;
+    }
     if (skip !== "t" && f.t.length && !anyIn(t.tema, f.t)) return false;
     if (skip !== "s" && f.s.length && f.s.indexOf(t.sl) < 0) return false;
     return true;
@@ -310,6 +344,10 @@
     if (f.y1 || f.y2) p.push("y=" + (f.y1 || "") + "-" + (f.y2 || ""));
     if (f.t.length) p.push("t=" + f.t.map(encodeURIComponent).join(","));
     if (f.s.length) p.push("s=" + f.s.map(encodeURIComponent).join(","));
+    if (f.m.length) {
+      p.push("m=" + f.m.map(function (v) { return v.slice(1); }).join(","));
+      if (f.all) p.push("all=1");
+    }
     return "#?" + p.join("&");
   }
 
@@ -329,6 +367,11 @@
         f.y1 = +y[0] || 0;
         f.y2 = +y[1] || 0;
       }
+      else if (k === "m") {
+        f.m = Array.from(new Set(list.map(function (v) { return "М" + v; })))
+          .filter(function (v) { return Object.hasOwn(THOUGHTS, v); });
+      }
+      else if (k === "all") f.all = v === "1";
       else if (k === "t") f.t = list;
       else if (k === "s") f.s = list;
     });
@@ -571,6 +614,36 @@
     };
   }
 
+  function thoughtFilter(panel, ups) {
+    var row = fRow("Мысли");
+    var box = el("details", "flt-thoughts");
+    var summary = el("summary");
+    box.appendChild(summary);
+    var modes = el("div", "chips flt-modes");
+    modes.setAttribute("role", "group");
+    modes.setAttribute("aria-label", "Как учитывать мысли");
+    var buttons = ["Хотя бы одна", "Все выбранные"].map(function (text, i) {
+      var button = el("button", "pill pill-sm", text);
+      button.type = "button";
+      button.addEventListener("click", function () { F.all = !!i; refresh(); });
+      modes.appendChild(button);
+      return button;
+    });
+    box.appendChild(modes);
+    var update = multi(box, "m", Object.keys(THOUGHTS),
+      function (v) { return v + ". " + THOUGHTS[v]; },
+      function (t, v) { return t.m.includes(v); });
+    row.body.appendChild(box);
+    panel.appendChild(row.row);
+    ups.push(function () {
+      summary.textContent = !F.m.length ? "Выбрать" :
+        F.m.join(F.all ? " и " : " или ");
+      buttons.forEach(function (b, i) { b.setAttribute("aria-pressed", String(F.all === !!i)); });
+      update();
+    });
+    ui.thoughts = box;
+  }
+
   function renderFilters(main) {
     var sec = el("section", "block");
     /* Плашки над фильтрами нет (владелец, 01.12.2026): заголовок — только
@@ -697,6 +770,8 @@
     showO();
     ups.push(function () { if (!ro.row.hidden) lists.get(F.g).up(); });
 
+    thoughtFilter(panel, ups);
+
     /* Выдать и сбросить. Число на «Выдать» — сколько задач выйдет. */
     var act = el("div", "flt-act");
     var go = el("button", "pill flt-go");
@@ -715,6 +790,7 @@
     reset.addEventListener("click", function () {
       F = blankF();
       input.value = "";
+      ui.thoughts.open = false;
       setHash("");
       ui.res.hidden = true;
       ui.res.replaceChildren();
